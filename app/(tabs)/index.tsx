@@ -1,98 +1,158 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import MaskedView from "@react-native-masked-view/masked-view";
+import { LinearGradient } from "expo-linear-gradient";
+import React from "react";
+import { StyleSheet, Text, View, TextInput, FlatList, TouchableOpacity } from "react-native";
+import {Ionicons} from "@expo/vector-icons";
+import { useAuth } from "../context/AuthContext";
+import { router } from "expo-router";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
-export default function HomeScreen() {
+
+// Replace this with your real data later (from AsyncStorage, an API, or a database)
+const FOOD_HISTORY = [
+  { id: "1", name: "Nasi Kerabu" },
+  { id: "2", name: "Nasi Lemak" },
+  { id: "3", name: "Roti Canai" },
+  { id: "4", name: "Mee Goreng" },
+  { id: "5", name: "Satay Ayam" },
+];
+
+
+const Home = () => {
+  const [query, setQuery] = React.useState("");
+   const { user, profile, loading } = useAuth();
+
+  const filteredResults =
+    query.trim() === ""
+      ? []
+      : FOOD_HISTORY.filter((item) =>
+          item.name.toLowerCase().includes(query.toLowerCase())
+        );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.greetings}>Hi, {profile?.username ?? "there"}!</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* TEMPORARY — remove once landing/signup flow is fully wired up */}
+      <TouchableOpacity onPress={() => router.push("/signup")}>
+        <Text style={{ color: "blue", marginBottom: 10 }}>
+          Go to Signup (test)
+        </Text>
+      </TouchableOpacity>
+      
+
+      <MaskedView
+        maskElement={<Text style={styles.upper}>Let's Check Your</Text>}
+      >
+        <LinearGradient
+          colors={["#305639", "#a1e1a4"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        >
+          <Text style={[styles.upper, { opacity: 0 }]}>Let's Check Your</Text>
+        </LinearGradient>
+      </MaskedView>
+
+      <MaskedView
+        maskElement={<Text style={styles.heading}>Meal Together</Text>}
+      >
+        <LinearGradient
+          colors={["#a0a299", "#cce390"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        >
+          <Text style={[styles.heading, { opacity: 0 }]}>Meal Together</Text>
+        </LinearGradient>
+      </MaskedView>
+
+      <View style={styles.searchContainer}>
+        <Ionicons name="search-outline" size={20} color="#918f8f" />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search Here"
+          placeholderTextColor="#696767"
+          value={query}
+          onChangeText={setQuery}
+        />
+      </View>
+
+      {query.trim() !== "" && (
+        <FlatList
+          data={filteredResults}
+          keyExtractor={(item) => item.id}
+          style={styles.resultsList}
+          ListEmptyComponent={
+            <Text style={styles.noResultsText}>No matches found</Text>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.resultItem}>
+              <Text style={styles.resultText}>{item.name}</Text>
+            </View>
+          )}
+        />
+      )}
+    </View>
   );
-}
+};
+
+export default Home;
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    paddingLeft: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  greetings: {
+    paddingTop: 20,
+    paddingBottom: 10,
+    fontSize: 16,
+    color: "#9a9a9a",
+    fontWeight: "600",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  upper: {
+    fontSize: 33,
+  },
+  heading: {
+    fontSize: 32,
+    marginTop: 2,
+  },
+
+  
+  searchContainer: {
+    marginTop: 20,
+    backgroundColor: "#8bbc9571",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    height: 55,
+    marginRight: 20,
+  },
+  searchInput: {
+    fontSize: 12,
+    color: "#918f8f",
+    marginLeft: 10,
+    flex: 1,
+  },
+//need to be fixed, the search result is not showing up properly, need to add a scrollview or something
+  resultsList: {
+    marginTop: 10,
+    marginRight: 20,
+    maxHeight: 200,
+  },
+  resultItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+  resultText: {
+    fontSize: 14,
+    color: "#333",
+  },
+  noResultsText: {
+    padding: 14,
+    color: "#999",
+    fontStyle: "italic",
   },
 });
