@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Animated, BackHandler, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, BackHandler, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddFoodSheet } from '@/components/AddFoodSheet';
@@ -33,6 +33,9 @@ export default function ScanResult() {
   const [addOpen, setAddOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Meal name, editable before saving. Empty = the meal type ("Lunch"), as before.
+  const [mealName, setMealName] = useState('');
+  const [defaultName] = useState(() => MEAL_TYPE_LABEL[mealTypeFor(Date.now())]);
 
   const photoH = Math.round(height * (470 / 874));
   const collapsedTop = Math.max(photoH - 60, insets.top + 220);
@@ -97,7 +100,7 @@ export default function ScanResult() {
     setSaving(true);
     const now = Date.now();
     const type = mealTypeFor(now);
-    addMeal(buildMeal({ id: newId('meal'), uid: user.uid, items, totals, mealDate: now, mealType: type, title: MEAL_TYPE_LABEL[type] }));
+    addMeal(buildMeal({ id: newId('meal'), uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type] }));
     clearScan();
     if (router.canDismiss()) router.dismissAll();
     router.navigate('/');
@@ -177,6 +180,24 @@ export default function ScanResult() {
             <Text style={styles.found}>
               {items.length} {items.length === 1 ? 'food' : 'foods'} found{expanded ? ' · pull down to see the photo' : ''}
             </Text>
+            <View style={styles.nameField}>
+              <Text style={styles.nameLabel}>Meal name</Text>
+              <TextInput
+                value={mealName}
+                onChangeText={setMealName}
+                placeholder={defaultName}
+                placeholderTextColor={colors.muted}
+                maxLength={40}
+                returnKeyType="done"
+                autoCapitalize="words"
+                // Lift the list so the keyboard does not cover the field.
+                onFocus={() => setExpanded(true)}
+                style={styles.nameInput}
+                accessibilityLabel="Meal name"
+                accessibilityHint={`Leave empty to use ${defaultName}`}
+              />
+              <Text style={styles.pencil}>✎</Text>
+            </View>
             <Pressable onPress={() => setExpanded((e) => !e)} style={[styles.totalCard, shadow(4)]} accessibilityRole="button">
               <View style={{ flex: 1 }}>
                 <Text style={styles.totalText}>
@@ -251,6 +272,19 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
   yourMeal: { fontFamily: fonts.bold, fontSize: 24, color: colors.black },
   found: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, marginTop: 4 },
+  nameField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.sage,
+    borderRadius: radius.card,
+    paddingHorizontal: 14,
+    minHeight: 46,
+    marginTop: 10,
+  },
+  nameLabel: { fontFamily: fonts.semibold, fontSize: 12, color: colors.label },
+  nameInput: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: colors.black, paddingVertical: 10 },
+  pencil: { fontFamily: fonts.medium, fontSize: 16, color: colors.muted },
   totalCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E5E5DA', borderRadius: radius.card, paddingHorizontal: 16, paddingVertical: 9, marginTop: 10 },
   totalText: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
   totalNote: { fontFamily: fonts.medium, fontSize: 11, color: colors.muted, marginTop: 4 },

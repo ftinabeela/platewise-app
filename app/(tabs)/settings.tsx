@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CalorieTargetSheet, MacroTargetsSheet, ReminderTimesSheet, UnitsSheet } from '@/components/SettingsSheets';
+import { Avatar } from '@/components/ui/Avatar';
 import { SettingsRow } from '@/components/ui/Controls';
 import { AppHeader, SectionLabel } from '@/components/ui/Layout';
 import { useAuth } from '@/context/AuthContext';
@@ -69,9 +70,13 @@ export default function Settings() {
         </Text>
 
         <Pressable onPress={() => router.push('/profile')} style={({ pressed }) => [styles.profileCard, shadow(4), pressed && { opacity: 0.8 }]} accessibilityRole="button">
-          <View style={styles.avatar}>
-            <Icon name="userProfile01" size={26} />
-          </View>
+          {settings.avatarUri ? (
+            <Avatar size={52} />
+          ) : (
+            <View style={styles.avatar}>
+              <Icon name="userProfile01" size={26} />
+            </View>
+          )}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.name} numberOfLines={1}>
               {profile?.username ?? 'You'}

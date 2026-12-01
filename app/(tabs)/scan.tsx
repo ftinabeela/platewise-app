@@ -183,7 +183,7 @@ export default function Scan() {
 
       {/* PW/Camera Controls */}
       <View style={[styles.panel, { height: panelHeight }, analysing && styles.panelBusy]}>
-        <ZoomWheel value={zoom} onChange={setZoom} width={Math.min(width - 50, 360)} disabled={analysing || !granted} />
+        <ZoomWheel value={zoom} onChange={setZoom} width={Math.min(width - 96, 320)} disabled={analysing || !granted} />
         <View style={styles.controls}>
           <Pressable onPress={pickFromGallery} disabled={analysing} style={styles.gallery} accessibilityRole="button" accessibilityLabel="Pick a photo from your gallery">
             <Image source={lastPhoto ? { uri: lastPhoto } : IMAGES.galleryThumb} style={styles.galleryImg} contentFit="cover" />

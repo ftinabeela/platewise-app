@@ -15,7 +15,8 @@ export function MealGrid({ meals, footer, empty }: { meals: Meal[]; footer?: Rea
   const { width } = useLayout();
   const { settings, toggleFavourite } = useData();
   const cols = width >= 700 ? 3 : 2;
-  const pad = 14;
+  // Keep the tiles clear of the panel's 60 px rounded corners.
+  const pad = 22;
   const gap = 14;
   const inner = Math.min(width, 900) - pad * 2;
   const tileWidth = (inner - gap * (cols - 1)) / cols;
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
     borderTopLeftRadius: radius.panel,
     borderTopRightRadius: radius.panel,
-    paddingTop: 24,
+    paddingTop: 40,
     gap: 24,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', width: '100%', maxWidth: 900, alignSelf: 'center' },

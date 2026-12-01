@@ -134,6 +134,8 @@ export interface AppSettings {
   macroTargets: MacroTargets;
   /** Which mock result the scanner returns while the model is training. */
   mockScenario: MockScenario;
+  /** Profile picture file on this phone (no cloud copy until Firebase Storage is on). */
+  avatarUri: string | null;
 }
 
 export interface WeightEntry {

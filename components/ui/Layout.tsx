@@ -8,6 +8,7 @@ import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/ui/Avatar';
 import { CircleButton } from '@/components/ui/Controls';
 import { Icon } from '@/src/icons/Icon';
 import { useData } from '@/src/state/DataContext';
@@ -56,7 +57,7 @@ export function AppHeader({ onBack }: { onBack?: () => void }) {
           {unreadCount > 0 ? <View style={styles.unreadDot} /> : null}
         </Pressable>
         <Pressable onPress={() => router.push('/profile')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Your profile">
-          <Icon name="userProfile" width={40} height={38} />
+          <Avatar size={38} />
         </Pressable>
       </View>
     </View>
