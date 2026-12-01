@@ -1,0 +1,144 @@
+// App-side types that are not part of the backend response.
+// Firestore document shapes follow docs/api-contract.md section 7.
+
+import type { MockScenario } from '@/src/config';
+import type { AnalyzeResponse, BBox, Nutrition, Portion, PortionMethod } from '@/src/types/api';
+
+/**
+ * One row on the results screen. Detected items come from the backend;
+ * manual items are added by the user ("Add missing food") and have no box or confidence.
+ */
+export interface ScanItem {
+  item_id: string;
+  source: 'detected' | 'manual';
+  food_key: string;
+  display_name: string;
+  confidence: number | null;
+  bbox: BBox | null;
+  portion: Portion;
+  nutrition: Nutrition | null;
+  nutrition_ref: string;
+}
+
+/** A document in the Firestore "foods" collection. Document ID = foodKey. */
+export interface FoodRecord {
+  foodKey: string;
+  displayName: string;
+  caloriesPer100g: number;
+  proteinPer100g: number;
+  carbsPer100g: number;
+  fatPer100g: number;
+  fibrePer100g: number;
+  /** Documented standard serving, if any. Used for manually added items. */
+  standardServingG: number | null;
+  /** Where the values came from, for example "SG FoodID". */
+  source?: string;
+  preparation?: string;
+}
+
+/** The photo and result currently being reviewed on the results screen. */
+export interface ScanSession {
+  imageUri: string;
+  /** Size of the prepared (resized) image, used to place boxes correctly. */
+  imageWidth: number;
+  imageHeight: number;
+  response: AnalyzeResponse;
+  /** Current list after the user added or removed foods. */
+  items: ScanItem[];
+}
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+/** meals/{mealID}/foodItems/{itemID} (contract section 7). */
+export interface MealFoodItem {
+  itemID: string;
+  source: 'detected' | 'manual';
+  foodKey: string;
+  displayName: string;
+  confidenceScore: number | null;
+  portionMethod: PortionMethod;
+  grams: number | null;
+  /** Text shown under the name, for example "About 200 g". */
+  portionLabel: string;
+  isEstimate: boolean;
+  calories: number | null;
+  protein: number | null;
+  carbohydrates: number | null;
+  fat: number | null;
+  fibre: number | null;
+  nutritionRef: string;
+}
+
+/** Local placeholder photos for the sample meals (the real app stores no photo yet). */
+export type SampleImageKey = 'nasi_kerabu' | 'nasi_lemak' | 'nasi_campur' | 'rice_egg' | 'plain_rice';
+
+/** meals/{mealID} (contract section 7). Dates are stored as epoch milliseconds locally. */
+export interface Meal {
+  id: string;
+  userID: string;
+  imageURL: string | null;
+  photoStatus: 'not_stored' | 'stored';
+  mealDate: number;
+  totalCalories: number;
+  totalProtein: number;
+  totalCarbs: number;
+  totalFat: number;
+  totalFibre: number;
+  isPartial: boolean;
+  itemCount: number;
+  isFavourite: boolean;
+  title: string;
+  mealType: MealType;
+  foodItems: MealFoodItem[];
+  /** Demo only: which bundled photo to show for a sample meal. */
+  sampleImage?: SampleImageKey;
+}
+
+export type NotificationType = 'meal' | 'reminder' | 'tip';
+
+/** users/{uid}/notifications/{id} (proposed, docs/figma-map.md). */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  mealId?: string;
+  createdAt: number;
+  read: boolean;
+}
+
+export type ReminderKey = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+export interface ReminderTime {
+  /** 24-hour "HH:MM". */
+  time: string;
+  enabled: boolean;
+}
+
+export interface MacroTargets {
+  carbs: number;
+  fat: number;
+  protein: number;
+}
+
+/** users/{uid}/settings (proposed, docs/figma-map.md). */
+export interface AppSettings {
+  reminders: boolean;
+  reminderTimes: Record<ReminderKey, ReminderTime>;
+  dailyTips: boolean;
+  showBoxes: boolean;
+  checkLowConfidence: boolean;
+  savePhotos: boolean;
+  weightUnit: 'kg' | 'lb';
+  energyUnit: 'kcal' | 'kJ';
+  macroTargets: MacroTargets;
+  /** Which mock result the scanner returns while the model is training. */
+  mockScenario: MockScenario;
+  /** Profile picture file on this phone (no cloud copy until Firebase Storage is on). */
+  avatarUri: string | null;
+}
+
+export interface WeightEntry {
+  date: number;
+  kg: number;
+}

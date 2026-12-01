@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="105" height="105" viewBox="0 0 105 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Button/Capture">
+<ellipse id="Capture fill" cx="52.5" cy="52.5" rx="52.5" ry="52.5" fill="url(#paint0_linear_0_68)"/>
+<g id="Scan frame corners">
+<path id="Icon" d="M44.109 31.2273H33.8184C30.9767 31.2273 28.6731 33.3438 28.6731 35.9546V45.4091M44.109 73.7728H33.8184C30.9767 73.7728 28.6731 71.6563 28.6731 69.0455V59.591M59.5449 31.2273H69.8355C72.6771 31.2273 74.9808 33.3438 74.9808 35.9546V45.4091M74.9808 59.591V69.0455C74.9808 71.6563 72.6771 73.7728 69.8355 73.7728H59.5449M28.6731 52.5007H74.9808" stroke-width="2" stroke-linecap="round" stroke="black"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_68" x1="24.9038" y1="12.9546" x2="83.6778" y2="83.1187" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B1964F" stop-opacity="0.33"/>
+<stop offset="0.990385" stop-color="#E1E3A2"/>
+</linearGradient>
+</defs>
+</svg>
