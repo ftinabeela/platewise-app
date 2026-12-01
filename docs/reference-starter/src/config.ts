@@ -1,0 +1,19 @@
+// App-wide settings. Values come from .env (see .env.example).
+
+export const USE_MOCK: boolean = (process.env.EXPO_PUBLIC_USE_MOCK ?? 'true') === 'true';
+
+export type MockScenario = 'rice_and_egg' | 'partial' | 'empty';
+export const MOCK_SCENARIO: MockScenario =
+  (process.env.EXPO_PUBLIC_MOCK_SCENARIO as MockScenario | undefined) ?? 'rice_and_egg';
+
+// No trailing slash.
+export const API_URL: string = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+
+// API contract v0.1: the app resizes the long edge to 1280 px before upload.
+export const IMAGE_LONG_EDGE = 1280;
+export const JPEG_QUALITY = 0.85;
+
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+// API contract v0.1: items below this confidence get a "Check this" badge.
+export const LOW_CONFIDENCE = 0.5;

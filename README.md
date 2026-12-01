@@ -1,4 +1,22 @@
-# Welcome to your Expo app 👋
+# PlateWise
+
+Photograph a Malaysian or Singaporean meal and see the calories and nutrients of each food.
+
+- Build plan: [docs/app-plan.md](docs/app-plan.md)
+- API contract: [docs/api-contract.md](docs/api-contract.md)
+- `docs/reference-starter/` is reference code to port, not to run (excluded from `tsc`).
+
+## Setup
+
+1. `npm install`
+2. Copy `.env.example` to `.env`. Keep `EXPO_PUBLIC_USE_MOCK=true` until the backend is ready.
+3. `npx expo start -c`
+
+Before opening a pull request: `npx tsc --noEmit` and `npx expo lint`.
+
+---
+
+## Expo notes
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

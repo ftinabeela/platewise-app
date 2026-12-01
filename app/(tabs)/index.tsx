@@ -1,10 +1,9 @@
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
-import { StyleSheet, Text, View, TextInput, FlatList, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, View, TextInput, FlatList } from "react-native";
 import {Ionicons} from "@expo/vector-icons";
-import { useAuth } from "../context/AuthContext";
-import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 
 
 
@@ -20,7 +19,7 @@ const FOOD_HISTORY = [
 
 const Home = () => {
   const [query, setQuery] = React.useState("");
-   const { user, profile, loading } = useAuth();
+  const { profile } = useAuth();
 
   const filteredResults =
     query.trim() === ""
@@ -33,23 +32,16 @@ const Home = () => {
     <View style={styles.container}>
       <Text style={styles.greetings}>Hi, {profile?.username ?? "there"}!</Text>
 
-      {/* TEMPORARY — remove once landing/signup flow is fully wired up */}
-      <TouchableOpacity onPress={() => router.push("/signup")}>
-        <Text style={{ color: "blue", marginBottom: 10 }}>
-          Go to Signup (test)
-        </Text>
-      </TouchableOpacity>
-      
 
       <MaskedView
-        maskElement={<Text style={styles.upper}>Let's Check Your</Text>}
+        maskElement={<Text style={styles.upper}>{"Let's Check Your"}</Text>}
       >
         <LinearGradient
           colors={["#305639", "#a1e1a4"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
         >
-          <Text style={[styles.upper, { opacity: 0 }]}>Let's Check Your</Text>
+          <Text style={[styles.upper, { opacity: 0 }]}>{"Let's Check Your"}</Text>
         </LinearGradient>
       </MaskedView>
 

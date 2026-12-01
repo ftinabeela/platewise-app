@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native'
 import React from 'react'
 import { Ionicons } from "@expo/vector-icons"
-import { title } from 'node:process'
 
 export default function Header() {
   return (
