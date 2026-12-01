@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Icon" clip-path="url(#clip0_0_177)">
+<g id="Vector">
+<use xlink:href="#stroke0_0_177" fill="#4CA356"/>
+<mask id="stroke1_0_177" fill="white">
+<use xlink:href="#stroke0_0_177"/>
+</mask>
+<path d="M7.07123 -5.08626e-06L0.946234 4V12L7.07123 16L13.1962 12V4L7.07123 -5.08626e-06ZM11.4538 4.39999L7.00707 7.23466L2.72598 4.37333L7.07123 1.53333L11.4538 4.39999ZM2.1129 5.508L6.41673 8.38266V14.0373L2.1129 11.226V5.508ZM7.5834 14.1293V8.39133L12.0296 5.55733V11.224L7.5834 14.1293Z" stroke-width="2" stroke="#4CA356" mask="url(#stroke1_0_177)"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_177">
+<rect width="14" height="16" fill="white"/>
+</clipPath>
+<path id="stroke0_0_177" d="M7.07123 -5.08626e-06L0.946234 3.99999V12L7.07123 16L13.1962 12V3.99999L7.07123 -5.08626e-06ZM11.4538 4.4L7.00707 7.23466L2.72598 4.37333L7.07123 1.53333L11.4538 4.4ZM2.1129 5.508L6.41673 8.38266V14.0373L2.1129 11.226V5.508ZM7.5834 14.1293V8.39133L12.0296 5.55733V11.224L7.5834 14.1293Z"/>
+</defs>
+</svg>

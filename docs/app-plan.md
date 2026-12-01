@@ -26,34 +26,19 @@ While the model trains, the app runs against mock results (`EXPO_PUBLIC_USE_MOCK
 
 ## Figma map
 
-File: https://www.figma.com/design/3mKTsmxnIUV2eHbBgwe14p/PlateWise
+See **[figma-map.md](figma-map.md)** (1 Dec 2026). It replaces the table that was here: 27 screens on the page "New screens (Claude)", their routes, data and states. One difference in code: Settings is `app/(tabs)/settings.tsx`, because `app/profile.tsx` is the Profile screen and two files cannot both be `/profile`.
 
-| Screen | Route (proposed) | Figma frame |
-|---|---|---|
-| Landing | `app/landing.tsx` | New page → "Landing" (130:119) |
-| Log In | `app/login.tsx` | New page → "Log In" (130:160) |
-| Sign Up | `app/signup.tsx` | New page → "Sign Up" (130:198) |
-| Profile Setup | `app/profile-setup.tsx` | New page → "Profile Setup" (130:238) |
-| Home | `app/(tabs)/index.tsx` | Page 1 → "iPhone 17 - 1" (7:2) |
-| Scanner | `app/(tabs)/scan.tsx` | Page 1 → "iPhone 17 - 2" (24:10) |
-| Scanner, analysing | same screen, busy state | New page → "Scanner – Analysing (copy)" (131:383) |
-| Scan Result | `app/scan-result.tsx` | New page → "Scan Result" (131:161); half-sheet look from Page 1 "iPhone 17 - 3" (26:179) |
-| Scan Result, expanded list | same screen, sheet pulled up | Page 1 → "iPhone 17 - 5" (42:42) |
-| No Food Found | same screen, empty state | New page → "Scan Result – No Food Found" (131:348) |
-| Add a Food | modal from Scan Result | New page → "Add a Food" (131:285) |
-| Meal Journal | `app/journal.tsx` (from "See all") | Page 1 → "iPhone 17 - 6" (60:118) |
-| Favourites | `app/(tabs)/favorite.tsx` | New page → "Favourites" (132:251) |
-| Profile dashboard | `app/dashboard.tsx` (avatar, top right) | Page 1 → "iPhone 17 - 4" (35:30) |
-| Settings | `app/(tabs)/profile.tsx` (settings icon tab) | New page → "Settings" (132:320) |
+## Placeholder data (until the Firestore steps)
 
-Reusable pieces are Figma components on the new page: `PW/Button/Primary`, `PW/Button/Secondary`, `PW/Input`, `PW/Badge/Estimated`, `PW/Badge/Check`, `PW/Macro Chip`, `PW/Food Row`, `PW/Settings Row`. Build one React component for each.
-
-Use the Figma MCP (`get_design_context` on the node IDs above) for exact spacing.
+- Meals, notifications, settings and weight history are kept on the phone (AsyncStorage, one bucket per user) in `src/state/DataContext.tsx`, using the contract's field names. Moving them to Firestore only replaces the load and save in that file.
+- New users get sample meals from `src/data/sampleData.ts` so every screen can be tested. Settings > Data & privacy can reset or clear them.
+- Foods for "Add a Food" come from Firestore `foods` when it has data, otherwise from the placeholder list in `src/data/foods.ts` (not SG FoodID values).
+- The profile (`users/{uid}`) is written to Firestore and cached on the phone, so the app still works if the rules are not published yet.
 
 ## Navigation
 
 - Logged out: Landing → Log In / Sign Up → Profile Setup (first time only) → Home.
-- Tabs: Home, Favourites, **Scan** (raised centre button), Settings. Chat stays in the code but is hidden from the tab bar (`href: null`).
+- Tabs: Home, Favourites, **Scan** (raised centre button), Analytics, Settings. Analytics replaces Chat; the Chat route stays hidden (`href: null`).
 - Scan → Analysing → Scan Result (or No Food Found) → Save → Meal Journal.
 - Avatar (top right) → Profile dashboard. "See all" on Home → Meal Journal.
 

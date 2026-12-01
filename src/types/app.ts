@@ -1,6 +1,8 @@
-// App-side types that are not part of the backend contract.
+// App-side types that are not part of the backend response.
+// Firestore document shapes follow docs/api-contract.md section 7.
 
-import type { AnalyzeResponse, BBox, Nutrition, Portion } from '@/src/types/api';
+import type { MockScenario } from '@/src/config';
+import type { AnalyzeResponse, BBox, Nutrition, Portion, PortionMethod } from '@/src/types/api';
 
 /**
  * One row on the results screen. Detected items come from the backend;
@@ -41,4 +43,100 @@ export interface ScanSession {
   imageWidth: number;
   imageHeight: number;
   response: AnalyzeResponse;
+  /** Current list after the user added or removed foods. */
+  items: ScanItem[];
+}
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+/** meals/{mealID}/foodItems/{itemID} (contract section 7). */
+export interface MealFoodItem {
+  itemID: string;
+  source: 'detected' | 'manual';
+  foodKey: string;
+  displayName: string;
+  confidenceScore: number | null;
+  portionMethod: PortionMethod;
+  grams: number | null;
+  /** Text shown under the name, for example "About 200 g". */
+  portionLabel: string;
+  isEstimate: boolean;
+  calories: number | null;
+  protein: number | null;
+  carbohydrates: number | null;
+  fat: number | null;
+  fibre: number | null;
+  nutritionRef: string;
+}
+
+/** Local placeholder photos for the sample meals (the real app stores no photo yet). */
+export type SampleImageKey = 'nasi_kerabu' | 'nasi_lemak' | 'nasi_campur' | 'rice_egg' | 'plain_rice';
+
+/** meals/{mealID} (contract section 7). Dates are stored as epoch milliseconds locally. */
+export interface Meal {
+  id: string;
+  userID: string;
+  imageURL: string | null;
+  photoStatus: 'not_stored' | 'stored';
+  mealDate: number;
+  totalCalories: number;
+  totalProtein: number;
+  totalCarbs: number;
+  totalFat: number;
+  totalFibre: number;
+  isPartial: boolean;
+  itemCount: number;
+  isFavourite: boolean;
+  title: string;
+  mealType: MealType;
+  foodItems: MealFoodItem[];
+  /** Demo only: which bundled photo to show for a sample meal. */
+  sampleImage?: SampleImageKey;
+}
+
+export type NotificationType = 'meal' | 'reminder' | 'tip';
+
+/** users/{uid}/notifications/{id} (proposed, docs/figma-map.md). */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  mealId?: string;
+  createdAt: number;
+  read: boolean;
+}
+
+export type ReminderKey = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+export interface ReminderTime {
+  /** 24-hour "HH:MM". */
+  time: string;
+  enabled: boolean;
+}
+
+export interface MacroTargets {
+  carbs: number;
+  fat: number;
+  protein: number;
+}
+
+/** users/{uid}/settings (proposed, docs/figma-map.md). */
+export interface AppSettings {
+  reminders: boolean;
+  reminderTimes: Record<ReminderKey, ReminderTime>;
+  dailyTips: boolean;
+  showBoxes: boolean;
+  checkLowConfidence: boolean;
+  savePhotos: boolean;
+  weightUnit: 'kg' | 'lb';
+  energyUnit: 'kcal' | 'kJ';
+  macroTargets: MacroTargets;
+  /** Which mock result the scanner returns while the model is training. */
+  mockScenario: MockScenario;
+}
+
+export interface WeightEntry {
+  date: number;
+  kg: number;
 }

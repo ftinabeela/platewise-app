@@ -1,6 +1,6 @@
 // Talks to the backend (or the mock). Implements API contract v0.2.
 
-import { API_URL, MOCK_SCENARIO, REQUEST_TIMEOUT_MS, USE_MOCK } from '@/src/config';
+import { API_URL, MOCK_SCENARIO, REQUEST_TIMEOUT_MS, USE_MOCK, type MockScenario } from '@/src/config';
 import { getMockResponse } from '@/src/api/mockFixtures';
 import { auth } from '@/firebaseConfig';
 import type { AnalyzeResponse, ApiErrorBody } from '@/src/types/api';
@@ -18,11 +18,19 @@ export class AnalyzeError extends Error {
 
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+export interface AnalyzeOptions {
+  /** Mock mode only: which fixture to return (Settings > Scanning > Mock result). */
+  scenario?: MockScenario;
+  /** Lets the Analysing screen cancel the request. */
+  signal?: AbortSignal;
+}
+
 /** Sends one prepared JPEG to POST /analyze and returns the parsed result. */
-export async function analyzeMeal(imageUri: string): Promise<AnalyzeResponse> {
+export async function analyzeMeal(imageUri: string, options: AnalyzeOptions = {}): Promise<AnalyzeResponse> {
   if (USE_MOCK) {
-    await delay(1200); // so the loading state is visible
-    return getMockResponse(MOCK_SCENARIO);
+    await delay(1500); // so the Analysing state is visible
+    if (options.signal?.aborted) throw new AnalyzeError('cancelled', 'Cancelled.');
+    return getMockResponse(options.scenario ?? MOCK_SCENARIO);
   }
 
   if (!API_URL) {
@@ -37,6 +45,7 @@ export async function analyzeMeal(imageUri: string): Promise<AnalyzeResponse> {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  options.signal?.addEventListener('abort', () => controller.abort());
 
   try {
     // Do NOT set Content-Type yourself: fetch must add the multipart boundary.
@@ -64,6 +73,7 @@ export async function analyzeMeal(imageUri: string): Promise<AnalyzeResponse> {
     return (await res.json()) as AnalyzeResponse;
   } catch (e) {
     if (e instanceof AnalyzeError) throw e;
+    if (options.signal?.aborted) throw new AnalyzeError('cancelled', 'Cancelled.');
     if (e instanceof Error && e.name === 'AbortError') {
       throw new AnalyzeError('timeout', 'The server took too long to answer. Please try again.');
     }

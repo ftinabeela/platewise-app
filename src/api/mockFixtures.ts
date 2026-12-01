@@ -3,12 +3,13 @@
 
 import type { MockScenario } from '@/src/config';
 import type { AnalyzeResponse } from '@/src/types/api';
+import { FOODS } from '@/src/data/foods';
 import type { FoodRecord } from '@/src/types/app';
 
 const rice = {
   item_id: 'i1',
   food_key: 'white_rice',
-  display_name: 'Plain white rice',
+  display_name: 'Rice',
   confidence: 0.91,
   bbox: { x: 0.12, y: 0.3, w: 0.35, h: 0.28 },
   portion: {
@@ -113,42 +114,84 @@ const EMPTY: AnalyzeResponse = {
   warnings: ['no_food_detected'],
 };
 
+
+// Matches the Figma "Scan Result" screen: rice, egg and anchovies counted; peanuts not counted.
+const NASI_LEMAK: AnalyzeResponse = {
+  request_id: 'mock-nasi-lemak',
+  model_version: 'mock-0.1',
+  image: { width: 960, height: 1280 },
+  items: [
+    { ...rice, bbox: { x: 0.35, y: 0.5, w: 0.28, h: 0.26 } },
+    {
+      item_id: 'i2',
+      food_key: 'boiled_egg',
+      display_name: 'Egg',
+      confidence: 0.84,
+      bbox: { x: 0.31, y: 0.37, w: 0.25, h: 0.16 },
+      portion: {
+        method: 'count',
+        grams: 54,
+        count: 1,
+        label: '1 egg, about 54 g',
+        is_estimate: true,
+        source: 'SG Food Atlas FA0069 (54 g each)',
+      },
+      nutrition: { calories: 83.7, protein_g: 6.8, carbs_g: 0.6, fat_g: 5.7, fibre_g: 0.0 },
+      nutrition_ref: 'foods/boiled_egg',
+    },
+    {
+      item_id: 'i3',
+      food_key: 'fried_anchovies',
+      display_name: 'Anchovies',
+      confidence: 0.77,
+      bbox: { x: 0.44, y: 0.78, w: 0.21, h: 0.1 },
+      portion: {
+        method: 'standard_serving',
+        grams: 15,
+        count: null,
+        label: 'Standard serving, 15 g',
+        is_estimate: true,
+        source: 'Standard serving',
+      },
+      nutrition: { calories: 45.0, protein_g: 7.0, carbs_g: 0.0, fat_g: 2.0, fibre_g: 0.0 },
+      nutrition_ref: 'foods/fried_anchovies',
+    },
+    {
+      item_id: 'i4',
+      food_key: 'roasted_peanuts',
+      display_name: 'Roasted Peanuts',
+      confidence: 0.46,
+      bbox: { x: 0.58, y: 0.64, w: 0.18, h: 0.2 },
+      portion: {
+        method: 'unavailable',
+        grams: null,
+        count: null,
+        label: 'Portion not available',
+        is_estimate: true,
+        source: '',
+      },
+      nutrition: null,
+      nutrition_ref: 'foods/roasted_peanuts',
+    },
+  ],
+  totals: {
+    calories: 388.7,
+    protein_g: 19.2,
+    carbs_g: 56.6,
+    fat_g: 8.3,
+    fibre_g: 0.8,
+    is_partial: true,
+    items_counted: 3,
+    items_total: 4,
+  },
+  warnings: ['portion_unavailable_for_some_items', 'partial_total', 'low_confidence_items'],
+};
+
 export function getMockResponse(scenario: MockScenario): AnalyzeResponse {
-  const map = { rice_and_egg: RICE_AND_EGG, partial: PARTIAL, empty: EMPTY };
+  const map = { nasi_lemak: NASI_LEMAK, rice_and_egg: RICE_AND_EGG, partial: PARTIAL, empty: EMPTY };
   // Return a copy so screens can never mutate the shared fixture.
   return JSON.parse(JSON.stringify(map[scenario] ?? RICE_AND_EGG)) as AnalyzeResponse;
 }
 
-/** Used by "Add missing food" when the Firestore "foods" collection is empty and mock mode is on. */
-export const MOCK_FOODS: FoodRecord[] = [
-  {
-    foodKey: 'white_rice',
-    displayName: 'Plain white rice',
-    caloriesPer100g: 130,
-    proteinPer100g: 2.7,
-    carbsPer100g: 28,
-    fatPer100g: 0.3,
-    fibrePer100g: 0.4,
-    standardServingG: 200,
-  },
-  {
-    foodKey: 'boiled_egg',
-    displayName: 'Boiled egg',
-    caloriesPer100g: 155,
-    proteinPer100g: 12.6,
-    carbsPer100g: 1.1,
-    fatPer100g: 10.6,
-    fibrePer100g: 0,
-    standardServingG: 54,
-  },
-  {
-    foodKey: 'fried_chicken',
-    displayName: 'Fried chicken',
-    caloriesPer100g: 250,
-    proteinPer100g: 20,
-    carbsPer100g: 8,
-    fatPer100g: 15,
-    fibrePer100g: 0.3,
-    standardServingG: 100,
-  },
-];
+/** Used by "Add missing food" while the Firestore "foods" collection is empty. */
+export const MOCK_FOODS: FoodRecord[] = FOODS;

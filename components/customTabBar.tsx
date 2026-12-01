@@ -1,56 +1,68 @@
+// PW/Tab Bar: Home, Favourites, Scan (raised gold centre button), Analytics, Settings.
+// The active tab gets an olive dot. Hidden on the Scanner, which has its own controls.
+
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Heart, Home, ScanLine, Settings, type LucideIcon } from 'lucide-react-native';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, shadow } from '@/src/theme';
+import { GoldCircle } from '@/components/ui/Controls';
+import { Icon, type IconName } from '@/src/icons/Icon';
+import { TAB_BAR_HEIGHT } from '@/src/lib/responsive';
+import { colors } from '@/src/theme';
 
-const ICONS: Record<string, LucideIcon> = {
-  index: Home,
-  favorite: Heart,
-  scan: ScanLine,
-  profile: Settings,
+const TABS: Record<string, { icon: IconName; w: number; h: number; label: string }> = {
+  index: { icon: 'tabHome', w: 27, h: 26, label: 'Home' },
+  favorite: { icon: 'tabFavourites', w: 25, h: 22, label: 'Favourites' },
+  analytics: { icon: 'tabAnalytics', w: 28, h: 28, label: 'Analytics' },
+  settings: { icon: 'tabSettings', w: 24, h: 24, label: 'Settings' },
 };
 
 export default function CustomTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+  const focused = state.routes[state.index];
+  if (focused?.name === 'scan') return null;
+
+  // Android phones with on-screen buttons need the bar lifted above them.
+  const extra = Math.max(0, insets.bottom - 34);
+
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.bar}>
+    <View style={[styles.bar, { height: TAB_BAR_HEIGHT + extra }]} accessibilityRole="tablist">
+      <View style={styles.row}>
         {state.routes.map((route, index) => {
-          // Expo Router turns `href: null` into `hidden: true`. A custom tab bar has to
-          // honour that itself (this is how the Chat tab is hidden).
+          // Expo Router turns `href: null` into `hidden: true` (Chat is hidden this way).
           if (descriptors[route.key]?.options.hidden) return null;
 
           const isFocused = state.index === index;
-          const Icon = ICONS[route.name] ?? Home;
-          const isCenter = route.name === 'scan';
-
-          // Same press logic as Expo Router's default tab bar.
           const onPress = () => {
-            const event = emitter.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!isFocused && !event.defaultPrevented) {
-              navigateToTab(route.key);
-            }
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!isFocused && !event.defaultPrevented) navigateToTab(route.key);
           };
 
+          if (route.name === 'scan') {
+            return (
+              <View key={route.key} style={styles.scanSlot}>
+                <GoldCircle size={78} onPress={onPress} label="Scan a meal">
+                  <Icon name="tabScan" width={43} height={39} />
+                </GoldCircle>
+              </View>
+            );
+          }
+
+          const tab = TABS[route.name];
+          if (!tab) return null;
           return (
-            <TouchableOpacity
+            <Pressable
               key={route.key}
               onPress={onPress}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              style={isCenter ? styles.centerButton : styles.tabButton}
+              style={styles.tab}
+              hitSlop={4}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: isFocused }}
             >
-              <Icon
-                size={isCenter ? 28 : 22}
-                color={isCenter ? colors.white : isFocused ? colors.green : colors.text}
-                strokeWidth={2}
-              />
-            </TouchableOpacity>
+              <Icon name={tab.icon} width={tab.w} height={tab.h} />
+              <View style={[styles.dot, { opacity: isFocused ? 1 : 0 }]} />
+            </Pressable>
           );
         })}
       </View>
@@ -59,33 +71,26 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: 'absolute',
-    bottom: 20,
-    left: 20,
-    right: 20,
-    alignItems: 'center',
-  },
   bar: {
-    flexDirection: 'row',
+    position: 'absolute',
+    left: -10,
+    right: -10,
+    bottom: 0,
     backgroundColor: colors.sage,
-    borderRadius: 40,
-    height: 64,
+    borderTopLeftRadius: 64,
+    borderTopRightRadius: 64,
+  },
+  row: {
+    height: TAB_BAR_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-evenly',
+    paddingHorizontal: 22,
+    maxWidth: 560,
     width: '100%',
-    alignItems: 'center',
-    justifyContent: 'space-around',
+    alignSelf: 'center',
   },
-  tabButton: {
-    padding: 10,
-  },
-  centerButton: {
-    backgroundColor: colors.darkButton,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -28, // lifts the Scan button above the bar
-    ...shadow(4),
-  },
+  tab: { width: 56, height: 56, marginTop: 26, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  scanSlot: { marginTop: 10, marginHorizontal: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.olive },
 });

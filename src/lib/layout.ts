@@ -33,3 +33,14 @@ export function bboxToStyle(b: BBox, photo: Rect) {
     height: b.h * photo.height,
   };
 }
+
+/** The area a photo of imgW x imgH occupies when it covers a boxW x boxH container (cover-fit, centred). */
+export function coverRect(imgW: number, imgH: number, boxW: number, boxH: number): Rect {
+  if (imgW <= 0 || imgH <= 0 || boxW <= 0 || boxH <= 0) {
+    return { x: 0, y: 0, width: 0, height: 0 };
+  }
+  const scale = Math.max(boxW / imgW, boxH / imgH);
+  const width = imgW * scale;
+  const height = imgH * scale;
+  return { x: (boxW - width) / 2, y: (boxH - height) / 2, width, height };
+}

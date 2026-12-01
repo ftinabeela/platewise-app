@@ -2,9 +2,11 @@
 
 export const USE_MOCK: boolean = (process.env.EXPO_PUBLIC_USE_MOCK ?? 'true') === 'true';
 
-export type MockScenario = 'rice_and_egg' | 'partial' | 'empty';
+export type MockScenario = 'nasi_lemak' | 'rice_and_egg' | 'partial' | 'empty';
+export const MOCK_SCENARIOS: MockScenario[] = ['nasi_lemak', 'rice_and_egg', 'partial', 'empty'];
+/** Starting mock result. It can also be switched at runtime in Settings > Scanning. */
 export const MOCK_SCENARIO: MockScenario =
-  (process.env.EXPO_PUBLIC_MOCK_SCENARIO as MockScenario | undefined) ?? 'rice_and_egg';
+  (process.env.EXPO_PUBLIC_MOCK_SCENARIO as MockScenario | undefined) ?? 'nasi_lemak';
 
 // No trailing slash.
 export const API_URL: string = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');

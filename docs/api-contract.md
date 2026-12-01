@@ -1,10 +1,12 @@
-# PlateWise API Contract v0.2
+# PlateWise API Contract v0.3
 
 Status: agreed draft (1 Dec 2026). The React Native app and the Python (FastAPI + YOLO) backend both build to this. The app runs against a mock returning these exact shapes while the model is still training.
 
 All nutrient values in the examples are **placeholders**, not final SG FoodID values.
 
 Changes from v0.1: section 7 now covers saving meals without photos, favourites, and the extra meal totals; section 8 adds decisions 5 to 7.
+
+Changes from v0.2 (1 Dec, prototype screens): a fourth mock fixture (section 6); `targetMode` and `setupComplete` on users; `mealType` on meals; `portionLabel` on food items; the new `notifications` and `settings` data (section 7, from docs/figma-map.md). The `/analyze` request and response are unchanged.
 
 ---
 
@@ -117,17 +119,22 @@ See `docs/reference-starter/src/types/api.ts`. It mirrors this contract exactly;
 
 ## 6. Mock fixtures for the app
 
+0. **nasi_lemak** (default in the app): the Figma Scan Result. Rice, egg and anchovies counted; roasted peanuts at confidence 0.46 with `method: "unavailable"`, so the total is partial
 1. **rice_and_egg**: the example in section 2
 2. **partial**: rice with a portion, plus one item with `method: "unavailable"`, `nutrition: null` and confidence below 0.50
 3. **empty**: `items: []` with `no_food_detected`
 
-A single `EXPO_PUBLIC_USE_MOCK` flag switches between mock and real backend; nothing else changes.
+A single `EXPO_PUBLIC_USE_MOCK` flag switches between mock and real backend; nothing else changes. `EXPO_PUBLIC_MOCK_SCENARIO` picks the starting fixture, and while mock mode is on, Settings > Scanning > Mock result switches it at runtime for testing.
 
 ## 7. Firestore data
 
 ### `users/{uid}`
 
-`username`, `email`, `gender`, `age`, `height` (cm), `currentWeight` (kg), `targetWeight` (kg), `targetCalories` (kcal), `createdAt`
+`username`, `email`, `gender` (`female` / `male`), `age`, `height` (cm), `currentWeight` (kg), `targetWeight` (kg), `targetCalories` (kcal), `targetMode` (`auto` recalculates from the details; `manual` keeps the user's number), `setupComplete` (false until Profile Setup is finished or skipped), `createdAt`
+
+**`users/{uid}/settings`** (proposed): `reminders`, `reminderTimes` (breakfast / lunch / snack / dinner: `{ time: "HH:MM", enabled }`), `dailyTips`, `showBoxes`, `checkLowConfidence`, `savePhotos`, `weightUnit` (`kg` / `lb`), `energyUnit` (`kcal` / `kJ`), `macroTargets` (`{ carbs, fat, protein }` in %, adding up to 100). Weights are always stored in kg and energy in kcal; units only change the display.
+
+**`users/{uid}/notifications/{id}`** (proposed): `type` (`meal` / `reminder` / `tip`), `title`, `body`, `mealId` (optional), `createdAt`, `read`.
 
 ### `foods/{food_key}` (nutrition reference, read-only for users)
 
@@ -145,11 +152,12 @@ A single `EXPO_PUBLIC_USE_MOCK` flag switches between mock and real backend; not
 | `isPartial` | from `totals.is_partial` |
 | `itemCount` | number of foods |
 | `isFavourite` | `false` on save; toggled from the Meal Journal or Favourites |
-| `title` | optional, user can rename (for example "Nasi Lemak"); default "Meal" |
+| `title` | user can rename (for example "Nasi Lemak"); default is the meal type ("Lunch") |
+| `mealType` | `breakfast` / `lunch` / `dinner` / `snack`, set from the time saved (5-11 breakfast, 11-15 lunch, 18-22 dinner, otherwise snack); editable on Meal Detail. Used by the Home filter |
 
 ### `meals/{mealID}/foodItems/{itemID}`
 
-`source` (`detected` or `manual`), `foodKey`, `displayName`, `confidenceScore` (null for manual), `portionMethod`, `grams`, `isEstimate`, `calories`, `protein`, `carbohydrates`, `fat`, `fibre`, `nutritionRef`
+`source` (`detected` or `manual`), `foodKey`, `displayName`, `confidenceScore` (null for manual), `portionMethod`, `grams`, `portionLabel` (the text under the name, for example "About 200 g"), `isEstimate`, `calories`, `protein`, `carbohydrates`, `fat`, `fibre`, `nutritionRef`
 
 Changes from the FYP1 ER diagram: `portionSize`, `estimatedVolume` and `densityFactor` are dropped (Plate Method removed); `portionMethod`, `isEstimate`, `foodKey`, `isPartial`, `photoStatus`, `isFavourite` and the macro totals are added.
 
