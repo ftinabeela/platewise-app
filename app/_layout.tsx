@@ -14,9 +14,9 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { colors } from '@/src/theme';
 
 /**
- * Auth gate. Logged-out users can only reach Landing, Log In and Sign Up (Landing first);
- * logged-in users can only reach the tabs. When the user logs in or out, Expo Router
- * moves them to the first screen they are allowed to see.
+ * Auth gate. Logged-out users can only reach Landing, Log In and Sign Up, and are sent to
+ * Landing; logged-in users can only reach the tabs, and are sent to Home. This also runs
+ * when the user logs in or out.
  */
 function RootStack() {
   const { user, loading } = useAuth();
@@ -39,12 +39,12 @@ function RootStack() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!loggedIn}>
+      <Stack.Protected guard={!loggedIn} redirectTo="/">
         <Stack.Screen name="landing" />
         <Stack.Screen name="login" />
         <Stack.Screen name="signup" />
       </Stack.Protected>
-      <Stack.Protected guard={loggedIn}>
+      <Stack.Protected guard={loggedIn} redirectTo="/landing">
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
     </Stack>

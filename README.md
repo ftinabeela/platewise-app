@@ -8,9 +8,11 @@ Photograph a Malaysian or Singaporean meal and see the calories and nutrients of
 
 ## Setup
 
+Needs Node.js 22.13+ or 24.3+ (Expo SDK 58).
+
 1. `npm install`
 2. Copy `.env.example` to `.env`. Keep `EXPO_PUBLIC_USE_MOCK=true` until the backend is ready.
-3. `npx expo start -c`
+3. `npx expo start -c --go`, then scan the QR code with Expo Go (SDK 58)
 
 Before opening a pull request: `npx tsc --noEmit` and `npx expo lint`.
 

@@ -47,7 +47,11 @@
           "cameraPermission": "PlateWise uses the camera to photograph your meal.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-web-browser",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,9 +1,15 @@
-import MaskedView from "@react-native-masked-view/masked-view";
+import RNMaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
-import { StyleSheet, Text, View, TextInput, FlatList } from "react-native";
+import { StyleSheet, Text, View, TextInput, FlatList, type ViewProps } from "react-native";
 import {Ionicons} from "@expo/vector-icons";
 import { useAuth } from "@/context/AuthContext";
+
+// The library's own type definitions do not match React Native 0.88's stricter types
+// (SDK 58), although the component itself still works. Give it its real props here.
+const MaskedView = RNMaskedView as unknown as React.ComponentType<
+  ViewProps & { maskElement: React.ReactElement }
+>;
 
 
 

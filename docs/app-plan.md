@@ -10,10 +10,10 @@ While the model trains, the app runs against mock results (`EXPO_PUBLIC_USE_MOCK
 
 ## Stack (already in the repo, keep it)
 
-- Expo SDK 54, Expo Router, TypeScript, React 19 with the React Compiler on
+- Expo SDK 58 (React Native 0.88, React 19.3), Expo Router, TypeScript, React Compiler on. Upgraded from SDK 54 on 1 Dec so the app runs in the current Expo Go. Needs Node.js 22.13+ or 24.3+.
 - Firebase JS SDK (Auth with AsyncStorage persistence, Firestore). **Not** React Native Firebase.
 - `lucide-react-native` icons, the custom tab bar in `components/customTabBar.tsx`
-- Read the Expo SDK 54 docs before writing code (see `AGENTS.md`)
+- Read the Expo SDK 58 docs before writing code (see `AGENTS.md`)
 
 ## Rules for every change
 

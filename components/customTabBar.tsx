@@ -1,4 +1,4 @@
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Heart, Home, ScanLine, Settings, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
@@ -11,28 +11,28 @@ const ICONS: Record<string, LucideIcon> = {
   profile: Settings,
 };
 
-export default function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export default function CustomTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.bar}>
         {state.routes.map((route, index) => {
-          // Expo Router turns `href: null` into `tabBarItemStyle: { display: 'none' }`.
-          // A custom tab bar has to honour that itself (this is how the Chat tab is hidden).
-          const itemStyle = StyleSheet.flatten(descriptors[route.key]?.options.tabBarItemStyle);
-          if (itemStyle?.display === 'none') return null;
+          // Expo Router turns `href: null` into `hidden: true`. A custom tab bar has to
+          // honour that itself (this is how the Chat tab is hidden).
+          if (descriptors[route.key]?.options.hidden) return null;
 
           const isFocused = state.index === index;
           const Icon = ICONS[route.name] ?? Home;
           const isCenter = route.name === 'scan';
 
+          // Same press logic as Expo Router's default tab bar.
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
