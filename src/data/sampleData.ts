@@ -69,7 +69,7 @@ function meal(
   return { ...m, sampleImage: extra.image, isFavourite: extra.favourite ?? false };
 }
 
-const RICE: Part = { key: 'white_rice', name: 'Rice', grams: 200, label: 'About 200 g', method: 'ps_ref_band', confidence: 0.91 };
+const RICE: Part = { key: 'rice', name: 'Rice', grams: 200, label: 'About 200 g', method: 'ps_ref_band', confidence: 0.91 };
 const EGG: Part = { key: 'boiled_egg', name: 'Egg', grams: 54, label: '1 egg, about 54 g', method: 'count', confidence: 0.84 };
 
 export function sampleMeals(uid: string): Meal[] {
@@ -82,8 +82,8 @@ export function sampleMeals(uid: string): Meal[] {
     meal(uid, 'Nasi Lemak', at(0, 8, 10), [
       RICE,
       EGG,
-      { key: 'fried_anchovies', name: 'Anchovies', grams: 15, label: 'Standard serving, 15 g', confidence: 0.77 },
-      { key: 'roasted_peanuts', grams: null, label: 'Portion not available', confidence: 0.46 },
+      { key: 'anchovies', name: 'Anchovies', grams: 15, label: 'Standard serving, 15 g', confidence: 0.77 },
+      { key: 'peanuts', grams: null, label: 'Portion not available', confidence: 0.46 },
     ], { image: 'nasi_lemak', favourite: true }),
     meal(uid, 'Nasi Campur', at(1, 19, 40), [
       { ...RICE, grams: 150, label: 'About 150 g' },
@@ -94,7 +94,7 @@ export function sampleMeals(uid: string): Meal[] {
     meal(uid, 'Plain Rice', at(2, 13, 0), [RICE], { image: 'plain_rice' }),
     meal(uid, 'Lunch', at(3, 12, 45), [
       { key: 'fried_noodles', grams: 200, label: 'Standard serving, 200 g' },
-      { key: 'fried_egg', grams: 60, label: '1 egg, about 60 g', method: 'count' },
+      { key: 'egg', grams: 60, label: '1 egg, about 60 g', method: 'count' },
       { key: 'teh_tarik', grams: 250, label: 'Standard serving, 250 ml' },
     ]),
     meal(uid, 'Roti Canai', at(4, 8, 30), [
@@ -103,7 +103,7 @@ export function sampleMeals(uid: string): Meal[] {
     ]),
     meal(uid, 'Chicken Satay', at(5, 20, 0), [
       { key: 'chicken_satay', grams: 100, label: '5 sticks, about 100 g', method: 'count' },
-      { key: 'cucumber_slices', grams: 40, label: 'Standard serving, 40 g' },
+      { key: 'cucumber', grams: 40, label: 'Standard serving, 40 g' },
     ]),
   ];
 }

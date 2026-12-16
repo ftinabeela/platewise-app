@@ -13,11 +13,11 @@ export const SAMPLE_MEAL_IMAGES: Record<SampleImageKey, number> = {
 
 /** Thumbnails for food rows, by food_key. Foods without one show the sage placeholder. */
 export const FOOD_IMAGES: Record<string, number> = {
-  white_rice: require('@/assets/figma/food-rice.png'),
+  rice: require('@/assets/figma/food-rice.png'),
   boiled_egg: require('@/assets/figma/food-egg.png'),
-  fried_egg: require('@/assets/figma/food-egg.png'),
-  fried_anchovies: require('@/assets/figma/food-anchovies.png'),
-  roasted_peanuts: require('@/assets/figma/food-peanuts.png'),
+  egg: require('@/assets/figma/food-egg.png'),
+  anchovies: require('@/assets/figma/food-anchovies.png'),
+  peanuts: require('@/assets/figma/food-peanuts.png'),
 };
 
 export const IMAGES = {
