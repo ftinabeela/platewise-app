@@ -35,7 +35,7 @@ function item(p: Part, i: number): ScanItem {
       count: null,
       label: p.label,
       is_estimate: true,
-      source: counted ? 'Placeholder' : '',
+      source: counted ? 'Placeholder' : null,
     },
     nutrition: counted ? nutritionForGrams(food!, p.grams!) : null,
     nutrition_ref: `foods/${p.key}`,

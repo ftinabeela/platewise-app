@@ -88,7 +88,7 @@ Nothing else for now. Nutrition reference data lives in Firestore (`foods` colle
 | `portion.grams` | Number, or `null` when method is `unavailable` |
 | `portion.count` | Only used for `count`; otherwise `null` |
 | `portion.is_estimate` | Always `true` for now. The UI shows an "Estimated" badge. |
-| `portion.source` | The exact reference the grams came from, for example "SG Food Atlas FA0193" |
+| `portion.source` | The exact reference the grams came from, for example "SG Food Atlas FA0193". `null` when method is `unavailable` |
 | `nutrition` | `null` when portion is `unavailable`. Never send zeros in its place. |
 | `totals.is_partial` | `true` if any item has `nutrition: null`. The UI then labels it "Partial total". |
 | `warnings` | Array of strings from section 4 |

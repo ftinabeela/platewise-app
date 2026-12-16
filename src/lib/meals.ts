@@ -41,7 +41,7 @@ export function toScanItem(f: MealFoodItem): ScanItem {
       count: null,
       label: f.portionLabel,
       is_estimate: f.isEstimate,
-      source: '',
+      source: null, // not stored on saved meals
     },
     nutrition: counted
       ? {
