@@ -28,8 +28,9 @@ export interface FoodRecord {
   proteinPer100g: number;
   carbsPer100g: number;
   fatPer100g: number;
-  fibrePer100g: number;
-  /** Documented standard serving, if any. Used for manually added items. */
+  /** null for the few foods SG FoodID gives no fibre value for. */
+  fibrePer100g: number | null;
+  /** Documented standard serving, if any. Manually added foods without one are "unavailable". */
   standardServingG: number | null;
   /** Where the values came from, for example "SG FoodID". */
   source?: string;

@@ -1,5 +1,5 @@
-// modal/add-food (Figma 131:285). Search the foods list by name; + adds a manual item with
-// its standard serving and closes.
+// modal/add-food (Figma 131:285). Search the foods list by name; + adds a manual item and closes.
+// A food with a standard serving is counted at that weight; one without is added as "unavailable".
 // Foods come from Firestore "foods" when it has data, otherwise from the placeholder list.
 
 import { collection, getDocs } from 'firebase/firestore';
@@ -13,6 +13,7 @@ import { db } from '@/firebaseConfig';
 import { COMMON_FOOD_KEYS, FOODS } from '@/src/data/foods';
 import { Icon } from '@/src/icons/Icon';
 import { formatEnergy, type EnergyUnit } from '@/src/lib/format';
+import { canEstimateManually } from '@/src/lib/nutrition';
 import type { FoodRecord } from '@/src/types/app';
 import { colors, fonts, radius } from '@/src/theme';
 
@@ -76,7 +77,8 @@ function AddFoodInner({ visible, onClose, onAdd, energyUnit }: Props) {
       <View style={{ flex: 1 }}>
         <Text style={styles.name}>{f.displayName}</Text>
         <Text style={styles.meta}>
-          {formatEnergy(f.caloriesPer100g, energyUnit)} per 100 g · serving {f.standardServingG ?? 100} g
+          {formatEnergy(f.caloriesPer100g, energyUnit)} per 100 g ·{' '}
+          {canEstimateManually(f) ? `serving ${f.standardServingG} g` : 'no standard serving, not counted'}
         </Text>
       </View>
       <GoldCircle
@@ -97,7 +99,7 @@ function AddFoodInner({ visible, onClose, onAdd, energyUnit }: Props) {
       visible={visible}
       onClose={onClose}
       title="Add a Food"
-      subtitle="Pick the food PlateWise missed. A standard serving is added, which you can see on the result."
+      subtitle="Pick the food PlateWise missed. Foods with a standard serving are counted at that weight; others are listed but not counted."
       maxHeight={0.9}
       headerRight={
         <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">

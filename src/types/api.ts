@@ -25,7 +25,8 @@ export interface Portion {
   count: number | null;
   label: string;
   is_estimate: boolean;
-  source: string;
+  /** The reference the grams came from, e.g. "SG Food Atlas FA0193". null when method is "unavailable". */
+  source: string | null;
 }
 
 export interface DetectedItem {

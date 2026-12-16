@@ -8,7 +8,7 @@ import type { FoodRecord } from '@/src/types/app';
 
 const rice = {
   item_id: 'i1',
-  food_key: 'white_rice',
+  food_key: 'rice',
   display_name: 'Rice',
   confidence: 0.91,
   bbox: { x: 0.12, y: 0.3, w: 0.35, h: 0.28 },
@@ -21,7 +21,7 @@ const rice = {
     source: 'SG Food Atlas FA0193',
   },
   nutrition: { calories: 260.0, protein_g: 5.4, carbs_g: 56.0, fat_g: 0.6, fibre_g: 0.8 },
-  nutrition_ref: 'foods/white_rice',
+  nutrition_ref: 'foods/rice',
 };
 
 const eggs = {
@@ -54,7 +54,7 @@ const chickenNoPortion = {
     count: null,
     label: 'Portion not available',
     is_estimate: true,
-    source: '',
+    source: null,
   },
   nutrition: null,
   nutrition_ref: 'foods/fried_chicken',
@@ -141,7 +141,7 @@ const NASI_LEMAK: AnalyzeResponse = {
     },
     {
       item_id: 'i3',
-      food_key: 'fried_anchovies',
+      food_key: 'anchovies',
       display_name: 'Anchovies',
       confidence: 0.77,
       bbox: { x: 0.44, y: 0.78, w: 0.21, h: 0.1 },
@@ -154,11 +154,11 @@ const NASI_LEMAK: AnalyzeResponse = {
         source: 'Standard serving',
       },
       nutrition: { calories: 45.0, protein_g: 7.0, carbs_g: 0.0, fat_g: 2.0, fibre_g: 0.0 },
-      nutrition_ref: 'foods/fried_anchovies',
+      nutrition_ref: 'foods/anchovies',
     },
     {
       item_id: 'i4',
-      food_key: 'roasted_peanuts',
+      food_key: 'peanuts',
       display_name: 'Roasted Peanuts',
       confidence: 0.46,
       bbox: { x: 0.58, y: 0.64, w: 0.18, h: 0.2 },
@@ -168,10 +168,10 @@ const NASI_LEMAK: AnalyzeResponse = {
         count: null,
         label: 'Portion not available',
         is_estimate: true,
-        source: '',
+        source: null,
       },
       nutrition: null,
-      nutrition_ref: 'foods/roasted_peanuts',
+      nutrition_ref: 'foods/peanuts',
     },
   ],
   totals: {
