@@ -1,0 +1,539 @@
+{
+  "egg_tart": {
+    "method": "count",
+    "source": "SG Food Atlas FA0027B (regular)",
+    "unit_g": 70,
+    "unit_label": "tart",
+    "review": true,
+    "review_note": "Three sizes; defaulted to regular (70 g). Review. Chinese egg tart entry; Atlas default regular 70 g."
+  },
+  "kueh_salat": {
+    "method": "count",
+    "source": "SG Food Atlas FA0023B",
+    "unit_g": 67,
+    "unit_label": "piece",
+    "review": false
+  },
+  "fishball": {
+    "method": "count",
+    "source": "SG Food Atlas FA0119",
+    "unit_g": 16,
+    "unit_label": "fishball",
+    "review": false
+  },
+  "chili_sauce": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "apple": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "banana": {
+    "method": "count",
+    "source": "SG Food Atlas FA0174",
+    "unit_g": 106,
+    "unit_label": "banana",
+    "review": false
+  },
+  "rice": {
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0193",
+    "bands_g": [
+      100,
+      200,
+      300,
+      400
+    ],
+    "review": false,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
+  },
+  "grilled_salmon": {
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0151",
+    "grams": 87,
+    "review": false
+  },
+  "sambal": {
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0199B (tablespoon)",
+    "grams": 17,
+    "review": true,
+    "review_note": "Spoon-based entries only. Defaulted to 1 tablespoon (17 g). Review. SG FoodID default portion is 31 g (nasi lemak); Atlas spoon weights are 6/17/24 g. Decide which standard serving to use."
+  },
+  "fried_onion": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "noodle": {
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0071 (thick)",
+    "bands_g": [
+      100,
+      200
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Several noodle types under one class. Defaulted to thick noodle series. Review. Cooked egg noodles chosen; Atlas has thick/egg/bee hoon."
+  },
+  "boiled_egg": {
+    "method": "count",
+    "source": "SG Food Atlas FA0069",
+    "unit_g": 54,
+    "unit_label": "egg",
+    "review": false
+  },
+  "clear_soup": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "peanuts": {
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0105",
+    "bands_g": [
+      15,
+      30,
+      45,
+      60
+    ],
+    "review": false,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
+  },
+  "bread": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "anchovies": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "curry_leaf": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "wholegrain_bread": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "lemon": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "meatball": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "beef": {
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0191 (lean, sliced)",
+    "bands_g": [
+      28,
+      56,
+      84,
+      112
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Lean vs with-fat not distinguishable from photo. Defaulted to lean sliced. Review. Cooked lean beef fillet chosen to match Atlas lean sliced."
+  },
+  "fries": {
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0164 (shoestring)",
+    "bands_g": [
+      28,
+      55,
+      83,
+      110
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Three cuts. Defaulted to shoestring series. Review."
+  },
+  "parsley": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cucumber": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "tomato": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "battered_prawn": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "bell_pepper": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "spring_onion": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "mushroom": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "garlic_chives": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "carrot": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "chicken": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "prawn": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "chilli": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "pasta": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "crispy_crumb": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "rendang_chicken": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "mushroom_soup": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "popcorn": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "porridge": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "kebab": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "chicken_rice": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cream_soup": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "coleslaw": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "apple_green": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "fish_cake": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "soy_sauce": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "chips": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "salad": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "tartar": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "battered_fish": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "milk": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "fried_chicken": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "sliced_watermelon": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "fried_tauhu": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "lettuce": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "fried_fish": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cereal": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "fried_prawn": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "onion": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "sauce": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "broccoli": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cherry_tomato": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "garnish": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "gravy_soy_sauce": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cheese": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "celery": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "spinach": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "vegetable": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "watermelon": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "egg": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "cabbage": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "oat": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "potato": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "calamansi": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "crispy_chicken": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "curry": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "grape": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "soy": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "gravy_curry": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  },
+  "bun": {
+    "method": "unavailable",
+    "source": null,
+    "review": false
+  }
+}

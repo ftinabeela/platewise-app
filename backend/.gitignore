@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.pytest_cache/
+weights/
+*.pt
+service-account*.json
+.env
