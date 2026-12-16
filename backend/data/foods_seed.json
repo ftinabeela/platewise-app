@@ -81,7 +81,7 @@
     "carbsPer100g": 28.2,
     "fatPer100g": 0.28,
     "fibrePer100g": 0.4,
-    "standardServingG": null,
+    "standardServingG": 200,
     "source": "SG FoodID",
     "preparation": "Cooked white rice",
     "sgfoodidId": "F05090006",
