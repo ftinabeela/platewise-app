@@ -11,7 +11,6 @@ import { Avatar } from '@/components/ui/Avatar';
 import { SettingsRow } from '@/components/ui/Controls';
 import { AppHeader, SectionLabel } from '@/components/ui/Layout';
 import { useAuth } from '@/context/AuthContext';
-import { MOCK_SCENARIOS, USE_MOCK, type MockScenario } from '@/src/config';
 import { Icon } from '@/src/icons/Icon';
 import { shareMealsCsv } from '@/src/lib/exportCsv';
 import { energyValue, shortClock } from '@/src/lib/format';
@@ -21,16 +20,10 @@ import { colors, fonts, radius, shadow } from '@/src/theme';
 
 type Sheet = 'calories' | 'macros' | 'reminders' | 'units' | null;
 
-const SCENARIO_LABEL: Record<MockScenario, string> = {
-  nasi_lemak: 'Nasi lemak (partial)',
-  rice_and_egg: 'Rice & egg',
-  partial: 'Rice + unknown',
-  empty: 'No food found',
-};
 
 export default function Settings() {
   const { user, profile, signOut } = useAuth();
-  const { settings, updateSettings, meals, resetSampleData, clearAllData } = useData();
+  const { settings, updateSettings, meals, clearAllData } = useData();
   const bottomSpace = useTabBarSpace();
   const [sheet, setSheet] = useState<Sheet>(null);
 
@@ -48,11 +41,6 @@ export default function Settings() {
     } catch (e) {
       Alert.alert('Export failed', String(e));
     }
-  };
-
-  const nextScenario = () => {
-    const i = MOCK_SCENARIOS.indexOf(settings.mockScenario);
-    updateSettings({ mockScenario: MOCK_SCENARIOS[(i + 1) % MOCK_SCENARIOS.length] });
   };
 
   const confirm = (title: string, body: string, action: string, run: () => void) =>
@@ -115,10 +103,7 @@ export default function Settings() {
           label="Check low-confidence foods"
           toggle={{ value: settings.checkLowConfidence, onChange: (v) => updateSettings({ checkLowConfidence: v }) }}
         />
-        <SettingsRow icon="iconScanSm" label="Save meal photos · Coming soon" dimmed toggle={{ value: false, onChange: () => undefined, disabled: true }} />
-        {USE_MOCK ? (
-          <SettingsRow icon="iconScanSm" label="Mock result (testing)" value={SCENARIO_LABEL[settings.mockScenario]} onPress={nextScenario} />
-        ) : null}
+        <SettingsRow icon="iconScanSm" label="Save meal photos" toggle={{ value: settings.savePhotos, onChange: (v) => updateSettings({ savePhotos: v }) }} />
 
         <SectionLabel>Units</SectionLabel>
         <SettingsRow icon="iconUnits" label="Weight" value={settings.weightUnit} onPress={() => setSheet('units')} />
@@ -127,14 +112,9 @@ export default function Settings() {
         <SectionLabel>Data & privacy</SectionLabel>
         <SettingsRow icon="iconExport" label="Export meal history" value="CSV" onPress={exportCsv} />
         <SettingsRow
-          icon="iconExport"
-          label="Reset sample data"
-          onPress={() => confirm('Reset sample data?', 'Your meals and notifications on this phone are replaced with the sample meals.', 'Reset', resetSampleData)}
-        />
-        <SettingsRow
           icon="trash"
           label="Clear all meals"
-          onPress={() => confirm('Clear all meals?', 'Every meal, notification and weight entry on this phone is deleted. This cannot be undone.', 'Clear', clearAllData)}
+          onPress={() => confirm('Clear all meals?', 'Every meal, notification and weight entry is deleted from this phone and from your cloud copy. This cannot be undone.', 'Clear', clearAllData)}
         />
 
         <SectionLabel>About</SectionLabel>

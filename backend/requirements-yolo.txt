@@ -1,0 +1,6 @@
+# Real detection (the trained YOLO model). Install on top of requirements.txt:
+#   pip install -r requirements-yolo.txt
+-r requirements.txt
+ultralytics>=8.3
+# Only needed for FOODS_SOURCE=firestore or AUTH_REQUIRED=true:
+firebase-admin>=6.5

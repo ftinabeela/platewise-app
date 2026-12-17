@@ -1,16 +1,15 @@
 // The logged-in user's meals, notifications, settings and weight history.
 //
-// PLACEHOLDER STORAGE: until the Firestore integration (roadmap steps 5 to 8), everything here
-// is kept on the phone with AsyncStorage, one bucket per user, using the contract's field names
-// so the switch to Firestore only replaces load() and persist(). New users get sample data
-// (src/data/sampleData.ts) so every screen can be tested; Settings can reset or clear it.
+// Storage: a local copy on the phone (AsyncStorage, one bucket per user) so the app is instant and
+// works offline, plus a cloud copy of the meals in Firestore (src/lib/cloud.ts). New users start with
+// an empty journal: there is no sample data any more. If Firestore cannot be reached (for example the
+// security rules are not published yet) the app keeps working from the local copy and logs a warning.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
-import { MOCK_SCENARIO } from '@/src/config';
-import { sampleMeals, sampleNotifications, sampleWeights } from '@/src/data/sampleData';
+import { deleteMealFromCloud, loadMealsFromCloud, saveMealToCloud, updateMealInCloud } from '@/src/lib/cloud';
 import { formatEnergy, MEAL_TYPE_LABEL, mealTypeFor } from '@/src/lib/format';
 import { newId } from '@/src/lib/meals';
 import { syncReminders } from '@/src/lib/reminders';
@@ -27,16 +26,17 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyTips: true,
   showBoxes: true,
   checkLowConfidence: true,
-  savePhotos: false,
+  savePhotos: true,
   weightUnit: 'kg',
   energyUnit: 'kcal',
   macroTargets: { carbs: 50, fat: 25, protein: 25 },
-  mockScenario: MOCK_SCENARIO,
   avatarUri: null,
 };
 
+const DATA_VERSION = 2;
+
 interface StoredData {
-  version: 1;
+  version: number;
   meals: Meal[];
   notifications: AppNotification[];
   settings: AppSettings;
@@ -62,7 +62,6 @@ interface DataValue {
   markRead: (id: string) => void;
   updateSettings: (changes: Partial<AppSettings>) => void;
   logWeight: (kg: number) => void;
-  resetSampleData: () => void;
   clearAllData: () => void;
 }
 
@@ -83,22 +82,26 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [store, setStore] = useState<{ uid: string; data: StoredData } | null>(null);
   const data = store && store.uid === uid ? store.data : null;
   const loadingFor = useRef<string | null>(null);
+  const mealsRef = useRef<Meal[]>([]);
+  const currentWeight = profile?.currentWeight;
 
-  const freshSample = useCallback(
-    (id: string, keepSettings?: AppSettings): StoredData => {
-      const meals = sampleMeals(id);
-      return {
-        version: 1,
-        meals,
-        notifications: sampleNotifications(meals),
-        settings: keepSettings ?? DEFAULT_SETTINGS,
-        weights: sampleWeights(profile?.currentWeight ?? 40),
-      };
-    },
-    [profile?.currentWeight],
+  const freshData = useCallback(
+    (keepSettings?: AppSettings): StoredData => ({
+      version: DATA_VERSION,
+      meals: [],
+      notifications: [],
+      settings: keepSettings ?? DEFAULT_SETTINGS,
+      // Real starting point: the weight the user typed in Profile Setup.
+      weights: currentWeight ? [{ date: Date.now(), kg: currentWeight }] : [],
+    }),
+    [currentWeight],
   );
 
-  // Load (or seed) the bucket whenever the logged-in user changes.
+  useEffect(() => {
+    mealsRef.current = data?.meals ?? [];
+  }, [data]);
+
+  // Load the bucket whenever the logged-in user changes.
   useEffect(() => {
     if (!uid) {
       loadingFor.current = null;
@@ -114,16 +117,48 @@ export function DataProvider({ children }: { children: ReactNode }) {
         if (raw) {
           const parsed = JSON.parse(raw) as StoredData;
           next = { ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } };
+          // One-time clean-up of the old demo data (version 1): remove sample meals and turn photo saving on.
+          if (parsed.version < DATA_VERSION) {
+            const sampleIds = new Set(parsed.meals.filter((m) => m.sampleImage).map((m) => m.id));
+            next = {
+              ...next,
+              version: DATA_VERSION,
+              meals: parsed.meals.filter((m) => !sampleIds.has(m.id)),
+              notifications: parsed.notifications.filter((n) => !n.mealId || !sampleIds.has(n.mealId)),
+              settings: { ...next.settings, savePhotos: true },
+              weights: sampleIds.size > 0 ? freshData().weights : parsed.weights,
+            };
+          }
         }
       } catch (e) {
         console.warn('Could not read saved data:', e);
       }
-      if (!cancelled) setStore({ uid, data: next ?? freshSample(uid) });
+      if (cancelled) return;
+      setStore({ uid, data: next ?? freshData() });
+
+      // Merge with the cloud copy. Local meals the cloud does not have yet are uploaded; cloud meals
+      // missing on this phone (new phone, reinstall) are added.
+      try {
+        const cloud = await loadMealsFromCloud(uid);
+        if (cancelled) return;
+        const localMeals = (next ?? freshData()).meals;
+        const cloudIds = new Set(cloud.map((m) => m.id));
+        const localIds = new Set(localMeals.map((m) => m.id));
+        for (const m of localMeals) {
+          if (!cloudIds.has(m.id)) saveMealToCloud(m).catch((e) => console.warn('Could not upload meal:', e));
+        }
+        const missing = cloud.filter((m) => !localIds.has(m.id));
+        if (missing.length > 0) {
+          setStore((st) => (st && st.uid === uid ? { uid, data: { ...st.data, meals: [...st.data.meals, ...missing] } } : st));
+        }
+      } catch (e) {
+        console.warn('Meals are kept on this phone only (Firestore not reachable or rules not published):', e);
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [uid, freshSample]);
+  }, [uid, freshData]);
 
   // Save every change.
   useEffect(() => {
@@ -136,7 +171,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addMeal = useCallback(
-    (meal: Meal) =>
+    (meal: Meal) => {
+      saveMealToCloud(meal).catch((e) => console.warn('Could not save the meal to Firestore (kept on this phone):', e));
       update((d) => {
         const unit = d.settings.energyUnit;
         const note: AppNotification = {
@@ -166,30 +202,43 @@ export function DataProvider({ children }: { children: ReactNode }) {
           }
         }
         return { ...d, meals: [meal, ...d.meals], notifications: [...notes.reverse(), ...d.notifications] };
-      }),
+      });
+    },
     [update, profile?.targetCalories],
   );
 
+  const syncChange = useCallback((id: string, changes: Partial<Meal>) => {
+    const current = mealsRef.current.find((m) => m.id === id);
+    if (current) updateMealInCloud({ ...current, ...changes }).catch((e) => console.warn('Could not update the meal in Firestore:', e));
+  }, []);
+
   const updateMeal = useCallback(
-    (id: string, changes: Partial<Meal>) =>
-      update((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, ...changes } : m)) })),
-    [update],
+    (id: string, changes: Partial<Meal>) => {
+      syncChange(id, changes);
+      update((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, ...changes } : m)) }));
+    },
+    [update, syncChange],
   );
 
   const deleteMeal = useCallback(
-    (id: string) =>
+    (id: string) => {
+      if (uid) deleteMealFromCloud(uid, id).catch((e) => console.warn('Could not delete the meal in Firestore:', e));
       update((d) => ({
         ...d,
         meals: d.meals.filter((m) => m.id !== id),
         notifications: d.notifications.map((n) => (n.mealId === id ? { ...n, mealId: undefined } : n)),
-      })),
-    [update],
+      }));
+    },
+    [update, uid],
   );
 
   const toggleFavourite = useCallback(
-    (id: string) =>
-      update((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, isFavourite: !m.isFavourite } : m)) })),
-    [update],
+    (id: string) => {
+      const current = mealsRef.current.find((m) => m.id === id);
+      if (current) syncChange(id, { isFavourite: !current.isFavourite });
+      update((d) => ({ ...d, meals: d.meals.map((m) => (m.id === id ? { ...m, isFavourite: !m.isFavourite } : m)) }));
+    },
+    [update, syncChange],
   );
 
   const logAgain = useCallback(
@@ -233,14 +282,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
-  const resetSampleData = useCallback(() => {
-    if (uid) update((d) => freshSample(uid, d.settings));
-  }, [uid, update, freshSample]);
-
-  const clearAllData = useCallback(
-    () => update((d) => ({ ...d, meals: [], notifications: [], weights: [] })),
-    [update],
-  );
+  const clearAllData = useCallback(() => {
+    if (uid) {
+      for (const m of mealsRef.current) {
+        deleteMealFromCloud(uid, m.id).catch((e) => console.warn('Could not delete the meal in Firestore:', e));
+      }
+    }
+    update((d) => ({ ...d, meals: [], notifications: [], weights: [] }));
+  }, [uid, update]);
 
   const value = useMemo<DataValue>(() => {
     const meals = [...(data?.meals ?? [])].sort((a, b) => b.mealDate - a.mealDate);
@@ -262,7 +311,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
       markRead,
       updateSettings,
       logWeight,
-      resetSampleData,
       clearAllData,
     };
   }, [
@@ -276,7 +324,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
     markRead,
     updateSettings,
     logWeight,
-    resetSampleData,
     clearAllData,
   ]);
 

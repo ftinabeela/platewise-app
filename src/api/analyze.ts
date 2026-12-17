@@ -1,8 +1,8 @@
-// Talks to the backend (or the mock). Implements API contract v0.2.
+// Talks to the real backend. Implements API contract v0.2. There is no mock mode any more.
 
-import { API_URL, MOCK_SCENARIO, REQUEST_TIMEOUT_MS, USE_MOCK, type MockScenario } from '@/src/config';
-import { getMockResponse } from '@/src/api/mockFixtures';
+import { API_URL, REQUEST_TIMEOUT_MS } from '@/src/config';
 import { auth } from '@/firebaseConfig';
+import { File as FsFile } from 'expo-file-system';
 import type { AnalyzeResponse, ApiErrorBody } from '@/src/types/api';
 
 export class AnalyzeError extends Error {
@@ -16,23 +16,13 @@ export class AnalyzeError extends Error {
   }
 }
 
-const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
 export interface AnalyzeOptions {
-  /** Mock mode only: which fixture to return (Settings > Scanning > Mock result). */
-  scenario?: MockScenario;
   /** Lets the Analysing screen cancel the request. */
   signal?: AbortSignal;
 }
 
 /** Sends one prepared JPEG to POST /analyze and returns the parsed result. */
 export async function analyzeMeal(imageUri: string, options: AnalyzeOptions = {}): Promise<AnalyzeResponse> {
-  if (USE_MOCK) {
-    await delay(1500); // so the Analysing state is visible
-    if (options.signal?.aborted) throw new AnalyzeError('cancelled', 'Cancelled.');
-    return getMockResponse(options.scenario ?? MOCK_SCENARIO);
-  }
-
   if (!API_URL) {
     throw new AnalyzeError('config', 'The backend address is not set. Add EXPO_PUBLIC_API_URL to your .env file.');
   }
@@ -41,7 +31,10 @@ export async function analyzeMeal(imageUri: string, options: AnalyzeOptions = {}
   const token = await auth.currentUser?.getIdToken();
 
   const form = new FormData();
-  form.append('image', { uri: imageUri, name: 'meal.jpg', type: 'image/jpeg' } as unknown as Blob);
+  // Expo SDK 58's fetch does not accept React Native's { uri, name, type } parts
+  // ("Unsupported FormDataPart implementation"). An expo-file-system File works: it
+  // implements Blob and exposes bytes(), which Expo's FormData encoder reads.
+  form.append('image', new FsFile(imageUri) as unknown as Blob, 'meal.jpg');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -70,13 +63,23 @@ export async function analyzeMeal(imageUri: string, options: AnalyzeOptions = {}
       );
     }
 
-    return (await res.json()) as AnalyzeResponse;
+    const result = (await res.json()) as AnalyzeResponse;
+    // The backend's demo detector returns the same canned foods for every photo. Never show that as a real result.
+    if (typeof result.model_version === 'string' && result.model_version.toLowerCase().startsWith('mock')) {
+      throw new AnalyzeError(
+        'demo_detector',
+        'The backend is running its demo detector, not the trained model. Start it with DETECTOR=yolo and the weights file (see backend/README.md).',
+      );
+    }
+    return result;
   } catch (e) {
     if (e instanceof AnalyzeError) throw e;
     if (options.signal?.aborted) throw new AnalyzeError('cancelled', 'Cancelled.');
     if (e instanceof Error && e.name === 'AbortError') {
       throw new AnalyzeError('timeout', 'The server took too long to answer. Please try again.');
     }
+    // The real reason goes to the Expo terminal, so problems like a bad upload format can be traced.
+    console.warn('analyzeMeal failed', API_URL, e);
     throw new AnalyzeError(
       'network',
       'Could not reach the server. Check that your phone and computer are on the same network and that the address in .env is right.',
@@ -88,7 +91,6 @@ export async function analyzeMeal(imageUri: string, options: AnalyzeOptions = {}
 
 /** GET /health. Handy for a "backend connected" indicator while developing. */
 export async function checkHealth(): Promise<boolean> {
-  if (USE_MOCK) return true;
   if (!API_URL) return false;
   try {
     const res = await fetch(`${API_URL}/health`);
