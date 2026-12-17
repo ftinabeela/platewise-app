@@ -52,7 +52,7 @@ def test_standard_serving(rules):
 
 
 def test_unavailable_has_no_grams(rules):
-    for key in ("chicken", "clear_soup", "chili_sauce", "apple", "mushroom_soup"):
+    for key in ("soy_sauce", "soy", "gravy_soy_sauce", "sauce", "garnish", "fried_onion"):
         r = compute_portion(rules.get(key), bbox_area=0.1, count=1)
         assert (r.method, r.grams, r.count, r.source) == ("unavailable", None, None, None), key
 

@@ -180,7 +180,7 @@ export default function MealDetail() {
 
           <View style={{ gap: 18, marginTop: 8 }}>
             {meal.foodItems.map((f) => (
-              <FoodRow key={f.itemID} item={toScanItem(f)} energyUnit={unit} />
+              <FoodRow key={f.itemID} item={toScanItem(f)} energyUnit={unit} photo={meal.imageURL && meal.imageAspect ? { uri: meal.imageURL, aspect: meal.imageAspect } : null} />
             ))}
           </View>
         </ScrollView>

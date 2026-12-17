@@ -36,7 +36,7 @@ MOCK_SCENARIOS: dict[str, list[Detection]] = {
     ],
     "partial": [
         Detection("rice", 0.88, 0.10, 0.28, 0.30, 0.33),
-        Detection("chicken", 0.42, 0.55, 0.30, 0.25, 0.30),   # no atlas portion -> unavailable
+        Detection("fried_onion", 0.42, 0.55, 0.30, 0.25, 0.30),   # no portion source -> unavailable
     ],
     "empty": [],
 }

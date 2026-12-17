@@ -37,7 +37,9 @@ def check(data_dir: Path = BASE_DIR / "data") -> list[str]:
         if doc is None:
             problems.append(f"{key}: has a portion rule but no nutrition row")
         else:
-            for field in NUTRIENTS:
+            # Fibre may be empty: SG FoodID does not report it for a few foods
+            # (e.g. curry leaf, herbal chicken soup). It then counts as 0 g.
+            for field in NUTRIENTS[:4]:
                 if doc.get(field) is None:
                     problems.append(f"{key}: has a portion rule but {field} is empty")
 

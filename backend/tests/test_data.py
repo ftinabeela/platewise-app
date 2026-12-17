@@ -10,8 +10,8 @@ def test_data_files_are_consistent():
 def test_summary_counts_match_the_current_files():
     s = summary()
     assert s["classes"] == 81
-    assert s["with_nutrition"] == 64
-    assert s["with_portion"] == 12
+    assert s["with_nutrition"] == 76
+    assert s["with_portion"] == 75
 
 
 def _write(tmp_path, foods, rules):
@@ -24,11 +24,19 @@ FOOD = {"displayName": "X", "caloriesPer100g": 100, "proteinPer100g": 1, "carbsP
         "preparation": "x"}
 
 
-def test_a_portion_rule_without_fibre_is_refused(tmp_path):
+def test_a_portion_rule_without_fibre_is_allowed(tmp_path):
+    # SG FoodID does not report fibre for a few foods; it then counts as 0 g.
     foods = {"x": {**FOOD, "fibrePer100g": None}}
     rules = {"x": {"method": "count", "source": "SG Food Atlas FA1", "unit_g": 10}}
     _write(tmp_path, foods, rules)
-    assert any("fibrePer100g is empty" in p for p in check(tmp_path))
+    assert check(tmp_path) == []
+
+
+def test_a_portion_rule_without_calories_is_refused(tmp_path):
+    foods = {"x": {**FOOD, "caloriesPer100g": None}}
+    rules = {"x": {"method": "count", "source": "SG Food Atlas FA1", "unit_g": 10}}
+    _write(tmp_path, foods, rules)
+    assert any("caloriesPer100g is empty" in p for p in check(tmp_path))
 
 
 def test_unavailable_food_may_have_empty_fibre(tmp_path):

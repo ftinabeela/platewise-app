@@ -67,6 +67,8 @@ export interface MealFoodItem {
   fat: number | null;
   fibre: number | null;
   nutritionRef: string;
+  /** Box on the meal photo (fractions), used to crop the food's thumbnail. Null for manual foods. */
+  bbox?: BBox | null;
 }
 
 /** Local placeholder photos for the sample meals (the real app stores no photo yet). */
@@ -76,8 +78,10 @@ export type SampleImageKey = 'nasi_kerabu' | 'nasi_lemak' | 'nasi_campur' | 'ric
 export interface Meal {
   id: string;
   userID: string;
-  /** A small JPEG as a base64 data URI (no Firebase Storage), or null. */
+  /** Firebase Storage download URL, or a small JPEG data URI if the upload failed, or null. */
   imageURL: string | null;
+  /** Photo width ÷ height, so food thumbnails can be cropped from it. */
+  imageAspect?: number | null;
   photoStatus: 'not_stored' | 'stored';
   mealDate: number;
   totalCalories: number;

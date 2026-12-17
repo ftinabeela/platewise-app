@@ -5,9 +5,10 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { LOW_CONFIDENCE } from '@/src/config';
-import { FOOD_IMAGES } from '@/src/data/images';
+import { FOOD_IMAGES, IMAGES } from '@/src/data/images';
 import { Icon, type IconName } from '@/src/icons/Icon';
 import { formatEnergy, grams, type EnergyUnit } from '@/src/lib/format';
+import type { BBox } from '@/src/types/api';
 import type { ScanItem } from '@/src/types/app';
 import { colors, fonts, radius, shadow } from '@/src/theme';
 
@@ -75,11 +76,65 @@ export function DeleteButton({ onPress, label }: { onPress: () => void; label: s
   );
 }
 
-export function FoodThumb({ foodKey, width = 79, height = 74 }: { foodKey: string; width?: number; height?: number }) {
+/** The meal photo a food was detected on: its uri and width ÷ height. */
+export type FoodPhoto = { uri: string; aspect: number };
+
+/**
+ * Food picture. A detected food shows its own part of the meal photo (cropped to its box, with
+ * a little margin). Otherwise the bundled picture for that food, or a plate icon.
+ */
+export function FoodThumb({
+  foodKey,
+  bbox,
+  photo,
+  width = 79,
+  height = 74,
+}: {
+  foodKey: string;
+  bbox?: BBox | null;
+  photo?: FoodPhoto | null;
+  width?: number;
+  height?: number;
+}) {
+  if (photo && bbox && photo.aspect > 0 && bbox.w > 0 && bbox.h > 0) {
+    // Work in units where the photo is `aspect` wide and 1 tall, then scale to cover the thumb.
+    const pad = 0.08;
+    const x0 = Math.max(0, bbox.x - bbox.w * pad);
+    const y0 = Math.max(0, bbox.y - bbox.h * pad);
+    const x1 = Math.min(1, bbox.x + bbox.w * (1 + pad));
+    const y1 = Math.min(1, bbox.y + bbox.h * (1 + pad));
+    const bx = x0 * photo.aspect;
+    const bw = (x1 - x0) * photo.aspect;
+    const by = y0;
+    const bh = y1 - y0;
+    const s = Math.max(width / bw, height / bh);
+    return (
+      <View style={[styles.thumb, { width, height, backgroundColor: colors.sage }]}>
+        <Image
+          source={{ uri: photo.uri }}
+          contentFit="fill"
+          style={{
+            position: 'absolute',
+            width: photo.aspect * s,
+            height: s,
+            left: -bx * s + (width - bw * s) / 2,
+            top: -by * s + (height - bh * s) / 2,
+          }}
+        />
+      </View>
+    );
+  }
   const src = FOOD_IMAGES[foodKey];
+  if (src) {
+    return (
+      <View style={[styles.thumb, { width, height }]}>
+        <Image source={src} style={StyleSheet.absoluteFill} contentFit="contain" />
+      </View>
+    );
+  }
   return (
-    <View style={[styles.thumb, { width, height }, !src && { backgroundColor: colors.sage }, src ? null : shadow(4)]}>
-      {src ? <Image source={src} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+    <View style={[styles.thumb, styles.thumbEmpty, { width, height }, shadow(4)]}>
+      <Image source={IMAGES.plateSmall} style={{ width: width * 0.62, height: height * 0.62 }} contentFit="contain" />
     </View>
   );
 }
@@ -90,9 +145,11 @@ type FoodRowProps = {
   /** Show "Check this" for low-confidence foods (Settings > Check low-confidence foods). */
   flagLowConfidence?: boolean;
   onDelete?: () => void;
+  /** Meal photo, so detected foods show their own crop of it. */
+  photo?: FoodPhoto | null;
 };
 
-export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, onDelete }: FoodRowProps) {
+export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, onDelete, photo }: FoodRowProps) {
   const n = item.nutrition;
   const lowConfidence = flagLowConfidence && item.confidence != null && item.confidence < LOW_CONFIDENCE;
   const right = n
@@ -100,7 +157,7 @@ export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, o
     : 'Not counted';
   return (
     <View style={styles.row}>
-      <FoodThumb foodKey={item.food_key} />
+      <FoodThumb foodKey={item.food_key} bbox={item.bbox} photo={photo} />
       <View style={styles.info}>
         <View style={styles.top}>
           <Text style={styles.name} numberOfLines={1}>
@@ -160,6 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   thumb: { borderRadius: radius.card, overflow: 'hidden' },
+  thumbEmpty: { backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   info: { flex: 1, gap: 6, minWidth: 0 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
