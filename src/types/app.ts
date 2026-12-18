@@ -7,9 +7,13 @@ import type { AnalyzeResponse, BBox, Nutrition, Portion, PortionMethod } from '@
  * One row on the results screen. Detected items come from the backend;
  * manual items are added by the user ("Add missing food") and have no box or confidence.
  */
+/** Optional size the user picks for a custom food. Only a hint for portion calibration; never used in totals. */
+export type FoodSize = 'small' | 'medium' | 'large';
+
 export interface ScanItem {
   item_id: string;
-  source: 'detected' | 'manual';
+  /** detected = found in the photo; manual = picked from the foods list; custom = typed by the user (no calories). */
+  source: 'detected' | 'manual' | 'custom';
   food_key: string;
   display_name: string;
   confidence: number | null;
@@ -17,6 +21,12 @@ export interface ScanItem {
   portion: Portion;
   nutrition: Nutrition | null;
   nutrition_ref: string;
+  /** True once the user changed the count with the quantity stepper (badge reads "Edited"). */
+  edited?: boolean;
+  /** What the backend (or the first edit) started from, so every step is computed from it and rounding never builds up. */
+  base?: { count: number; grams: number; nutrition: Nutrition; unitOne: string; unitMany: string };
+  /** Custom foods only: the optional size hint. */
+  size?: FoodSize | null;
 }
 
 /** A document in the Firestore "foods" collection. Document ID = foodKey. */
@@ -45,6 +55,26 @@ export interface ScanSession {
   response: AnalyzeResponse;
   /** Current list after the user added or removed foods. */
   items: ScanItem[];
+  /** What the user did that tells the team something about the detector. Sent only when the meal is saved. */
+  events?: SuggestionEvent[];
+}
+
+/**
+ * not_in_list     the user typed a custom food that is not one of our classes
+ * missed          the user added a food from the list that the detector did not find
+ * false_positive  the user removed a food the detector found
+ */
+export type SuggestionReason = 'not_in_list' | 'missed' | 'false_positive';
+
+export interface SuggestionEvent {
+  /** The scan item this is about, so removing a food the user added cancels its event. */
+  itemId: string;
+  reason: SuggestionReason;
+  nameRaw: string;
+  /** Set for missed and false_positive (the known class). */
+  foodKey: string | null;
+  /** Detector confidence, for false_positive. */
+  confidence: number | null;
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -52,7 +82,7 @@ export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 /** meals/{mealID}/foodItems/{itemID} (contract section 7). */
 export interface MealFoodItem {
   itemID: string;
-  source: 'detected' | 'manual';
+  source: 'detected' | 'manual' | 'custom';
   foodKey: string;
   displayName: string;
   confidenceScore: number | null;
@@ -69,6 +99,12 @@ export interface MealFoodItem {
   nutritionRef: string;
   /** Box on the meal photo (fractions), used to crop the food's thumbnail. Null for manual foods. */
   bbox?: BBox | null;
+  /** Number of pieces for count foods (halves allowed for eggs). Null otherwise. */
+  count?: number | null;
+  /** True if the user changed the count. */
+  isEdited?: boolean;
+  /** Custom foods only. */
+  size?: FoodSize | null;
 }
 
 /** Local placeholder photos for the sample meals (the real app stores no photo yet). */
@@ -139,6 +175,11 @@ export interface AppSettings {
   macroTargets: MacroTargets;
   /** Profile picture file on this phone (no cloud copy until Firebase Storage is on). */
   avatarUri: string | null;
+  /**
+   * Custom foods: may the meal photo be linked to the suggestion we get? "ask" = the one-time note
+   * has not been answered yet. Never used when savePhotos is off.
+   */
+  customFoodPhoto: 'ask' | 'share' | 'name_only';
 }
 
 export interface WeightEntry {

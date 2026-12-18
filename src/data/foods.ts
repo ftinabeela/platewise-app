@@ -72,8 +72,13 @@ export const FOODS: FoodRecord[] = [
   { foodKey: "wholegrain_bread", displayName: "Wholegrain bread", caloriesPer100g: 246.0, proteinPer100g: 11.78, carbsPer100g: 41.76, fatPer100g: 3.96, fibrePer100g: 5.4, standardServingG: null, source: "SG FoodID" },
 ];
 
-/** Shown first in "Add a Food" before the user types. */
-export const COMMON_FOOD_KEYS = ['rice', 'boiled_egg', 'egg', 'fried_chicken', 'cucumber', 'sambal', 'anchovies', 'peanuts'];
+/** Shown in "Add a Food" before the user types (24 foods, in this order; keys missing from the food list are skipped). */
+export const COMMON_FOOD_KEYS = [
+  'rice', 'chicken_rice', 'noodle', 'bread', 'egg', 'boiled_egg',
+  'fried_chicken', 'crispy_chicken', 'rendang_chicken', 'fried_fish', 'fried_prawn', 'fried_tauhu',
+  'fish_cake', 'fishball', 'sambal', 'anchovies', 'peanuts',
+  'cucumber', 'tomato', 'carrot', 'cabbage', 'fries', 'banana', 'apple',
+];
 
 export function findFood(foodKey: string): FoodRecord | undefined {
   return FOODS.find((f) => f.foodKey === foodKey);

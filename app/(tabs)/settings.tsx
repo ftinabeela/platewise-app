@@ -110,6 +110,12 @@ export default function Settings() {
         <SettingsRow icon="iconUnits" label="Energy" value={settings.energyUnit} onPress={() => setSheet('units')} />
 
         <SectionLabel>Data & privacy</SectionLabel>
+        <SettingsRow
+          icon="iconScanSm"
+          label="Share photo with custom foods"
+          dimmed={!settings.savePhotos}
+          toggle={{ value: settings.customFoodPhoto === 'share', onChange: (v) => updateSettings({ customFoodPhoto: v ? 'share' : 'name_only' }) }}
+        />
         <SettingsRow icon="iconExport" label="Export meal history" value="CSV" onPress={exportCsv} />
         <SettingsRow
           icon="trash"

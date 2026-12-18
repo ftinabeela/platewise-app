@@ -1,6 +1,10 @@
 // screen/scan-result (Figma 131:161), its pulled-up list (148:668) and No Food Found (131:348).
 // Boxes come from the bbox fractions; a dashed white box marks confidence below 0.50.
 // The bin removes a food and the totals recalculate. Save Meal → Home (history replaced).
+// The sheet has three stops: full list, default, and pulled down (covers the bottom third). The photo is
+// always fully visible in the area above the sheet (blurred copy behind it), and grows when the sheet is pulled down.
+// Foods counted by piece (slices, eggs...) get a quantity stepper; a custom food (typed by the user)
+// has no calories and an optional size hint. What the user changed is sent to the team on Save.
 
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,23 +21,35 @@ import { useAuth } from '@/context/AuthContext';
 import { LOW_CONFIDENCE, STORAGE_ENABLED } from '@/src/config';
 import { Icon } from '@/src/icons/Icon';
 import { formatEnergy, MEAL_TYPE_LABEL, mealTypeFor } from '@/src/lib/format';
-import { bboxToStyle, coverRect } from '@/src/lib/layout';
 import { buildMeal, newId } from '@/src/lib/meals';
 import { uploadMealPhoto } from '@/src/lib/photoStorage';
+import { liveEvents, saveSuggestions } from '@/src/lib/suggestions';
 import { useLayout } from '@/src/lib/responsive';
 import { makeThumbnailDataUri } from '@/src/lib/thumbnail';
 import { useData } from '@/src/state/DataContext';
 import { useScan } from '@/src/state/ScanContext';
 import { colors, fonts, radius, shadow } from '@/src/theme';
 
+/** The largest rectangle of the photo's aspect ratio that fits the area below topY (height areaH), centred, with a side margin. */
+function fitRect(imgW: number, imgH: number, width: number, topY: number, areaH: number, margin = 12) {
+  if (imgW <= 0 || imgH <= 0 || areaH <= 0) return { x: 0, y: topY, width: width, height: Math.max(areaH, 0) };
+  const k = Math.min((width - 2 * margin) / imgW, areaH / imgH);
+  const w = imgW * k;
+  const h = imgH * k;
+  return { x: (width - w) / 2, y: topY + (areaH - h) / 2, width: w, height: h };
+}
+
 export default function ScanResult() {
   const insets = useSafeAreaInsets();
   const { width, height } = useLayout();
   const { user } = useAuth();
-  const { settings, addMeal } = useData();
-  const { scan, totals, addFood, removeItem, clearScan } = useScan();
+  const { settings, addMeal, updateSettings } = useData();
+  const { scan, totals, addFood, addCustomFood, removeItem, setItemCount, setItemSize, clearScan } = useScan();
   const [addOpen, setAddOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  // 0 = full list, 1 = default, 2 = pulled down (the sheet covers only the bottom third).
+  const [stop, setStop] = useState<0 | 1 | 2>(1);
+  const expanded = stop === 0;
+  const toggle = () => setStop((s) => (s === 1 ? 0 : 1));
   const [saving, setSaving] = useState(false);
   // Meal name, editable before saving. Empty = the meal type ("Lunch"), as before.
   const [mealName, setMealName] = useState('');
@@ -42,6 +58,7 @@ export default function ScanResult() {
   const photoH = Math.round(height * (470 / 874));
   const collapsedTop = Math.max(photoH - 60, insets.top + 220);
   const expandedTop = insets.top + 90;
+  const pulledTop = Math.round(height * (2 / 3));
   const [sheetTop] = useState(() => new Animated.Value(collapsedTop));
   const [dragStart] = useState(() => ({ current: collapsedTop }));
 
@@ -50,8 +67,9 @@ export default function ScanResult() {
   const noFood = scan != null && scan.response.items.length === 0 && items.length === 0;
 
   useEffect(() => {
-    Animated.spring(sheetTop, { toValue: expanded ? expandedTop : collapsedTop, useNativeDriver: false, bounciness: 0, speed: 16 }).start();
-  }, [expanded, expandedTop, collapsedTop, sheetTop]);
+    const target = stop === 0 ? expandedTop : stop === 1 ? collapsedTop : pulledTop;
+    Animated.spring(sheetTop, { toValue: target, useNativeDriver: false, bounciness: 0, speed: 16 }).start();
+  }, [stop, expandedTop, collapsedTop, pulledTop, sheetTop]);
 
   const pan = useMemo(
     () =>
@@ -63,16 +81,21 @@ export default function ScanResult() {
           });
         },
         onPanResponderMove: (_e, g) => {
-          sheetTop.setValue(Math.min(collapsedTop, Math.max(expandedTop, dragStart.current + g.dy)));
+          sheetTop.setValue(Math.min(pulledTop, Math.max(expandedTop, dragStart.current + g.dy)));
         },
         onPanResponderRelease: (_e, g) => {
-          const end = dragStart.current + g.dy;
-          const goUp = g.vy < -0.3 || (g.vy <= 0.3 && end < (collapsedTop + expandedTop) / 2);
-          setExpanded(goUp);
-          Animated.spring(sheetTop, { toValue: goUp ? expandedTop : collapsedTop, useNativeDriver: false, bounciness: 0 }).start();
+          // Snap to the nearest stop, counting where a flick would carry the sheet.
+          const tops = [expandedTop, collapsedTop, pulledTop];
+          const end = dragStart.current + g.dy + g.vy * 120;
+          let best = 0;
+          tops.forEach((t, i) => {
+            if (Math.abs(t - end) < Math.abs(tops[best] - end)) best = i;
+          });
+          setStop(best as 0 | 1 | 2);
+          Animated.spring(sheetTop, { toValue: tops[best], useNativeDriver: false, bounciness: 0 }).start();
         },
       }),
-    [sheetTop, dragStart, collapsedTop, expandedTop],
+    [sheetTop, dragStart, collapsedTop, expandedTop, pulledTop],
   );
 
   const discard = (to: 'scan' | 'home') => {
@@ -111,6 +134,15 @@ export default function ScanResult() {
     }
     const imageAspect = scan.imageHeight > 0 ? scan.imageWidth / scan.imageHeight : null;
     addMeal(buildMeal({ id: mealId, uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type], imageURL, imageAspect }));
+    // Tell the team what the detector missed or got wrong, and which foods people add. Best-effort.
+    // The meal photo is linked only if the photo was saved and the user agreed in the one-time note.
+    saveSuggestions({
+      uid: user.uid,
+      mealId,
+      events: liveEvents(scan.events, items),
+      items,
+      imageLinked: imageURL != null && settings.savePhotos && settings.customFoodPhoto === 'share',
+    }).catch((e) => console.warn('Could not send food suggestions (the meal is saved):', e));
     clearScan();
     if (router.canDismiss()) router.dismissAll();
     router.navigate('/');
@@ -125,33 +157,68 @@ export default function ScanResult() {
     );
   }
 
-  const rect = coverRect(scan.imageWidth, scan.imageHeight, width, noFood ? height : photoH);
-  const countedText = `${totals.items_counted} of ${totals.items_total} foods counted · all portions estimated`;
+  // The photo area runs from under the header to the sheet; the photo is fitted (never cropped) in it.
+  const photoTop = Math.max(insets.top, 20) + 50;
+  const rDefault = fitRect(scan.imageWidth, scan.imageHeight, width, photoTop, collapsedTop - 16 - photoTop);
+  const rPulled = fitRect(scan.imageWidth, scan.imageHeight, width, photoTop, pulledTop - 16 - photoTop);
+  const range = [collapsedTop, pulledTop];
+  const photoStyle = {
+    position: 'absolute' as const,
+    left: sheetTop.interpolate({ inputRange: range, outputRange: [rDefault.x, rPulled.x], extrapolate: 'clamp' }),
+    top: sheetTop.interpolate({ inputRange: range, outputRange: [rDefault.y, rPulled.y], extrapolate: 'clamp' }),
+    width: sheetTop.interpolate({ inputRange: range, outputRange: [rDefault.width, rPulled.width], extrapolate: 'clamp' }),
+    height: sheetTop.interpolate({ inputRange: range, outputRange: [rDefault.height, rPulled.height], extrapolate: 'clamp' }),
+  };
+  const customCount = items.filter((i) => i.source === 'custom').length;
+  const countedText = `${totals.items_counted} of ${totals.items_total} foods counted · ${
+    customCount > 0 ? `${customCount} custom, no calories yet` : 'all portions estimated'
+  }`;
 
   return (
     <View style={styles.screen}>
       {/* Photo with detection boxes */}
-      <View style={{ height: noFood ? height : photoH, overflow: 'hidden' }}>
-        <Image source={{ uri: scan.imageUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your meal photo" />
-        {settings.showBoxes && !noFood
-          ? items.map((it) => {
-              if (!it.bbox) return null;
-              const low = settings.checkLowConfidence && it.confidence != null && it.confidence < LOW_CONFIDENCE;
-              const pct = Math.round((it.confidence ?? 0) * 100);
-              const short = it.display_name.split(' ').slice(-1)[0];
-              return (
-                <View key={it.item_id} style={[styles.box, bboxToStyle(it.bbox, rect), low ? styles.boxLow : styles.boxOk]} pointerEvents="none">
-                  <View style={[styles.boxLabel, low ? styles.boxLabelLow : styles.boxLabelOk]}>
-                    <Text style={styles.boxText} numberOfLines={1}>
-                      {low ? `${short}? ${pct}%` : `${short} ${pct}%`}
-                    </Text>
-                  </View>
-                </View>
-              );
-            })
-          : null}
-        <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} style={[StyleSheet.absoluteFill, { height: 160 }]} pointerEvents="none" />
-      </View>
+      {noFood ? (
+        <View style={{ height, overflow: 'hidden' }}>
+          <Image source={{ uri: scan.imageUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel="Your meal photo" />
+          <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} style={[StyleSheet.absoluteFill, { height: 160 }]} pointerEvents="none" />
+        </View>
+      ) : (
+        <View style={StyleSheet.absoluteFill}>
+          {/* Blurred, dimmed copy fills the sides and the space around the fitted photo. */}
+          <Image source={{ uri: scan.imageUri }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={28} accessible={false} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.5)' }]} />
+          <Animated.View style={[photoStyle, styles.photoFrame]}>
+            <Image source={{ uri: scan.imageUri }} style={[StyleSheet.absoluteFill, { borderRadius: 14 }]} contentFit="cover" accessibilityLabel="Your meal photo" />
+            {settings.showBoxes
+              ? items.map((it) => {
+                  if (!it.bbox) return null;
+                  const low = settings.checkLowConfidence && it.confidence != null && it.confidence < LOW_CONFIDENCE;
+                  const pct = Math.round((it.confidence ?? 0) * 100);
+                  const short = it.display_name.split(' ').slice(-1)[0];
+                  const b = it.bbox;
+                  return (
+                    <View
+                      key={it.item_id}
+                      style={[
+                        styles.box,
+                        { left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` },
+                        low ? styles.boxLow : styles.boxOk,
+                      ]}
+                      pointerEvents="none"
+                    >
+                      <View style={[styles.boxLabel, low ? styles.boxLabelLow : styles.boxLabelOk]}>
+                        <Text style={styles.boxText} numberOfLines={1}>
+                          {low ? `${short}? ${pct}%` : `${short} ${pct}%`}
+                        </Text>
+                      </View>
+                    </View>
+                  );
+                })
+              : null}
+          </Animated.View>
+          <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} style={[StyleSheet.absoluteFill, { height: 160 }]} pointerEvents="none" />
+        </View>
+      )}
 
       <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 20) - 3 }]}>
         <CircleButton icon="arrowLeft" onPress={() => discard('scan')} label="Back to Scanner" />
@@ -176,11 +243,11 @@ export default function ScanResult() {
       ) : (
         <Animated.View style={[styles.sheet, { top: sheetTop }]}>
           <View {...pan.panHandlers}>
-            <Pressable onPress={() => setExpanded((e) => !e)} accessibilityRole="button" accessibilityLabel={expanded ? 'Show the photo' : 'Show the full list'} style={styles.handleHit}>
+            <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={expanded ? 'Show the photo' : 'Show the full list'} style={styles.handleHit}>
               <View style={styles.handle} />
             </Pressable>
             <View style={styles.headRow}>
-              <Pressable onPress={() => setExpanded((e) => !e)}>
+              <Pressable onPress={toggle}>
                 <Text style={styles.yourMeal} accessibilityRole="header">
                   Your Meal
                 </Text>
@@ -201,14 +268,14 @@ export default function ScanResult() {
                 returnKeyType="done"
                 autoCapitalize="words"
                 // Lift the list so the keyboard does not cover the field.
-                onFocus={() => setExpanded(true)}
+                onFocus={() => setStop(0)}
                 style={styles.nameInput}
                 accessibilityLabel="Meal name"
                 accessibilityHint={`Leave empty to use ${defaultName}`}
               />
               <Text style={styles.pencil}>✎</Text>
             </View>
-            <Pressable onPress={() => setExpanded((e) => !e)} style={[styles.totalCard, shadow(4)]} accessibilityRole="button">
+            <Pressable onPress={toggle} style={[styles.totalCard, shadow(4)]} accessibilityRole="button">
               <View style={{ flex: 1 }}>
                 <Text style={styles.totalText}>
                   {totals.is_partial ? 'Partial total' : 'Total'}
@@ -228,7 +295,16 @@ export default function ScanResult() {
               <Text style={styles.muted}>All foods removed. Tap Add missing food to add one.</Text>
             ) : (
               items.map((it) => (
-                <FoodRow key={it.item_id} item={it} energyUnit={unit} flagLowConfidence={settings.checkLowConfidence} onDelete={() => removeItem(it.item_id)} photo={{ uri: scan.imageUri, aspect: scan.imageWidth / scan.imageHeight }} />
+                <FoodRow
+                  key={it.item_id}
+                  item={it}
+                  energyUnit={unit}
+                  flagLowConfidence={settings.checkLowConfidence}
+                  onDelete={() => removeItem(it.item_id)}
+                  onCountChange={(count) => setItemCount(it.item_id, count)}
+                  onSizeChange={(size) => setItemSize(it.item_id, size)}
+                  photo={{ uri: scan.imageUri, aspect: scan.imageWidth / scan.imageHeight }}
+                />
               ))
             )}
             <Text style={styles.footnote}>Tap the bin to remove a food. Tap Add missing food if something is not listed.</Text>
@@ -248,7 +324,15 @@ export default function ScanResult() {
         </LinearGradient>
       ) : null}
 
-      <AddFoodSheet visible={addOpen} onClose={() => setAddOpen(false)} onAdd={addFood} energyUnit={unit} />
+      <AddFoodSheet
+        visible={addOpen}
+        onClose={() => setAddOpen(false)}
+        onAdd={addFood}
+        onAddCustom={addCustomFood}
+        askPhotoNote={settings.savePhotos && settings.customFoodPhoto === 'ask'}
+        onPhotoChoice={(choice) => updateSettings({ customFoodPhoto: choice })}
+        energyUnit={unit}
+      />
     </View>
   );
 }
@@ -259,6 +343,7 @@ const styles = StyleSheet.create({
   muted: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted },
   topBar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   title: { fontFamily: fonts.semibold, fontSize: 20, color: colors.white, textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 4 },
+  photoFrame: { overflow: 'visible' },
   box: { position: 'absolute', borderRadius: 8, borderWidth: 2.5 },
   boxOk: { borderColor: colors.gold },
   boxLow: { borderColor: colors.white, borderStyle: 'dashed' },
