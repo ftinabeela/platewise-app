@@ -11,12 +11,12 @@ import { getStorage } from 'firebase/storage';
 import { Platform } from 'react-native';
 
 const firebaseConfig = {
-  apiKey: 'AIzaSyAwsgJkDcJEBtvhD0W1B2MAMWTr2GuaDhg',
-  authDomain: 'platewise-e930a.firebaseapp.com',
-  projectId: 'platewise-e930a',
-  storageBucket: 'platewise-e930a.firebasestorage.app',
-  messagingSenderId: '602386601325',
-  appId: '1:602386601325:web:81d5b5b37f3a2b4dd9b664',
+  apiKey: 'AIzaSyCAC1evoOawKQz1Ri0TQNUKHLfOEmcXJG8',
+  authDomain: 'platewise-b7c9f.firebaseapp.com',
+  projectId: 'platewise-b7c9f',
+  storageBucket: 'platewise-b7c9f.firebasestorage.app',
+  messagingSenderId: '272316033595',
+  appId: '1:272316033595:web:e630d54903a68d38c08a1e',
 };
 
 // Fast Refresh re-runs this file, so reuse the app if it already exists.
