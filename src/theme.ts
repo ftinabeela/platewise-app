@@ -15,6 +15,8 @@ export const colors = {
   placeholder: '#8D8686',
   green: '#4CA356',
   greenDark: '#359A3D',
+  /** Text on the sage Custom badge (enough contrast). */
+  greenDeep: '#336640',
   olive: '#838626',
   oliveTint: 'rgba(176, 179, 45, 0.22)',
   gold: '#D2A34B',

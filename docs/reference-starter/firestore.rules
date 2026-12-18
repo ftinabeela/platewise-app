@@ -13,6 +13,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Food suggestions (custom foods, missed foods, removed detections). A user can add their own and
+    // cannot read, change or delete any; the team reads them in the Firebase console or with an admin script.
+    match /foodSuggestions/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.reason in ['not_in_list', 'missed', 'false_positive']
+        && request.resource.data.nameRaw is string
+        && request.resource.data.nameRaw.size() <= 60
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     // Meals belong to the user in the userID field.
     match /meals/{mealId} {
       allow create: if request.auth != null && request.resource.data.userID == request.auth.uid;

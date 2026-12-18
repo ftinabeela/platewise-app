@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   filter: { width: 55, height: 54, borderRadius: radius.card, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   filterDot: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.olive },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 26, paddingHorizontal: 6 },
-  sectionTitle: { fontFamily: fonts.semibold, fontSize: 20, color: colors.black },
+  sectionTitle: { fontFamily: fonts.semibold, fontSize: 23, color: colors.black },
   seeAll: { fontFamily: fonts.regular, fontSize: 14, color: colors.label },
   pager: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.chipGrey },

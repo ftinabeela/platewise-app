@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   energyUnit: 'kcal',
   macroTargets: { carbs: 50, fat: 25, protein: 25 },
   avatarUri: null,
+  customFoodPhoto: 'ask',
 };
 
 const DATA_VERSION = 2;

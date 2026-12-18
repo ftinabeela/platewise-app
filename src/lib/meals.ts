@@ -23,6 +23,10 @@ export function toMealFoodItem(item: ScanItem): MealFoodItem {
     fibre: item.nutrition?.fibre_g ?? null,
     nutritionRef: item.nutrition_ref,
     bbox: item.bbox ?? null,
+    // Firestore does not accept undefined, so every new field is null or false when unused.
+    count: item.portion.method === 'count' ? (item.portion.count ?? null) : null,
+    isEdited: item.edited ?? false,
+    size: item.source === 'custom' ? (item.size ?? null) : null,
   };
 }
 
@@ -39,7 +43,7 @@ export function toScanItem(f: MealFoodItem): ScanItem {
     portion: {
       method: f.portionMethod,
       grams: f.grams,
-      count: null,
+      count: f.count ?? null,
       label: f.portionLabel,
       is_estimate: f.isEstimate,
       source: null, // not stored on saved meals
@@ -54,6 +58,8 @@ export function toScanItem(f: MealFoodItem): ScanItem {
         }
       : null,
     nutrition_ref: f.nutritionRef,
+    edited: f.isEdited ?? false,
+    size: f.size ?? null,
   };
 }
 

@@ -8,8 +8,9 @@ import { LOW_CONFIDENCE } from '@/src/config';
 import { FOOD_IMAGES, IMAGES } from '@/src/data/images';
 import { Icon, type IconName } from '@/src/icons/Icon';
 import { formatEnergy, grams, type EnergyUnit } from '@/src/lib/format';
+import { countStep, isCountItem, MAX_COUNT, stepperLabel } from '@/src/lib/nutrition';
 import type { BBox } from '@/src/types/api';
-import type { ScanItem } from '@/src/types/app';
+import type { FoodSize, ScanItem } from '@/src/types/app';
 import { colors, fonts, radius, shadow } from '@/src/theme';
 
 export function EstimatedBadge() {
@@ -24,6 +25,89 @@ export function CheckBadge() {
   return (
     <View style={[styles.badge, { backgroundColor: colors.goldTint }]}>
       <Text style={[styles.badgeText, { color: colors.brown }]}>Check this</Text>
+    </View>
+  );
+}
+
+/** The user changed the number of pieces (quantity stepper). */
+export function EditedBadge() {
+  return (
+    <View style={[styles.badge, { backgroundColor: colors.oliveTint }]}>
+      <Text style={[styles.badgeText, { color: colors.olive, fontFamily: fonts.medium }]}>Edited</Text>
+    </View>
+  );
+}
+
+/** A food the user typed because it is not in our list. */
+export function CustomBadge() {
+  return (
+    <View style={[styles.badge, { backgroundColor: colors.sage }]}>
+      <Text style={[styles.badgeText, { color: colors.greenDeep, fontFamily: fonts.medium }]}>Custom</Text>
+    </View>
+  );
+}
+
+function StepButton({ sign, onPress, disabled, label }: { sign: '−' | '+'; onPress: () => void; disabled: boolean; label: string }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      // The circle is 20 px; the touch area is 44 px.
+      hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      style={[styles.stepBtn, disabled && { opacity: 0.35 }]}
+    >
+      <Text style={styles.stepSign}>{sign}</Text>
+    </Pressable>
+  );
+}
+
+/** PW/Quantity Stepper: [−] 2 slices [+]. Only for foods counted by piece. */
+export function QuantityStepper({ item, onChange }: { item: ScanItem; onChange: (count: number) => void }) {
+  const step = countStep(item);
+  const count = item.portion.count ?? 1;
+  const label = stepperLabel(item);
+  return (
+    <View style={styles.stepper}>
+      <StepButton sign="−" label={`Fewer ${item.display_name}`} disabled={count - step < step} onPress={() => onChange(count - step)} />
+      <Text style={styles.stepLabel} numberOfLines={1} accessibilityLabel={`${item.display_name}: ${label}`}>
+        {label}
+      </Text>
+      <StepButton sign="+" label={`More ${item.display_name}`} disabled={count + step > MAX_COUNT} onPress={() => onChange(count + step)} />
+    </View>
+  );
+}
+
+const SIZES: { key: FoodSize; label: string }[] = [
+  { key: 'small', label: 'Small' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'large', label: 'Large' },
+];
+
+/** Optional size of a custom food. A hint for portion calibration only; it never changes the calories. */
+export function SizeChips({ value, onChange }: { value: FoodSize | null | undefined; onChange: (size: FoodSize | null) => void }) {
+  return (
+    <View style={{ gap: 5 }}>
+      <View style={styles.macros}>
+        {SIZES.map((s) => {
+          const selected = value === s.key;
+          return (
+            <Pressable
+              key={s.key}
+              onPress={() => onChange(selected ? null : s.key)}
+              accessibilityRole="button"
+              accessibilityLabel={`${s.label} size`}
+              accessibilityState={{ selected }}
+              style={[styles.chip, selected && styles.chipSelected]}
+            >
+              <Text style={[styles.chipText, selected && { fontFamily: fonts.semibold }]}>{s.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={styles.sizeCaption}>Optional size, used to calibrate portions</Text>
     </View>
   );
 }
@@ -147,13 +231,19 @@ type FoodRowProps = {
   onDelete?: () => void;
   /** Meal photo, so detected foods show their own crop of it. */
   photo?: FoodPhoto | null;
+  /** Given on the results screen: count foods get the quantity stepper. Saved meals are read-only. */
+  onCountChange?: (count: number) => void;
+  /** Given on the results screen: custom foods get the optional size chips. */
+  onSizeChange?: (size: FoodSize | null) => void;
 };
 
-export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, onDelete, photo }: FoodRowProps) {
+export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, onDelete, photo, onCountChange, onSizeChange }: FoodRowProps) {
   const n = item.nutrition;
+  const custom = item.source === 'custom';
+  const stepper = !custom && isCountItem(item) && onCountChange;
   const lowConfidence = flagLowConfidence && item.confidence != null && item.confidence < LOW_CONFIDENCE;
   const right = n
-    ? `${item.portion.grams ?? '–'}g | ${formatEnergy(n.calories, energyUnit)}`
+    ? `~${item.portion.grams ?? '–'}g | ${formatEnergy(n.calories, energyUnit)}`
     : 'Not counted';
   return (
     <View style={styles.row}>
@@ -168,16 +258,27 @@ export function FoodRow({ item, energyUnit = 'kcal', flagLowConfidence = true, o
           </Text>
         </View>
         <View style={styles.status}>
-          {lowConfidence || !n ? <CheckBadge /> : <EstimatedBadge />}
-          <Text style={styles.portion} numberOfLines={1}>
-            {item.portion.label}
-          </Text>
+          {custom ? <CustomBadge /> : item.edited && n ? <EditedBadge /> : lowConfidence || !n ? <CheckBadge /> : <EstimatedBadge />}
+          {stepper ? (
+            <QuantityStepper item={item} onChange={stepper} />
+          ) : !n || isCountItem(item) ? (
+            // Only where it adds something: no grams to show ("Portion not available", "No calories yet"), or
+            // a count ("2 slices") on a saved meal where the stepper is read-only. Otherwise the grams are
+            // already top right, so the sub label would only repeat them.
+            <Text style={styles.portion} numberOfLines={1}>
+              {item.portion.label}
+            </Text>
+          ) : null}
         </View>
-        <View style={styles.macros}>
-          <MacroChip kind="carbs" value={grams(n?.carbs_g)} faded={!n} />
-          <MacroChip kind="fat" value={grams(n?.fat_g)} faded={!n} />
-          <MacroChip kind="protein" value={grams(n?.protein_g)} faded={!n} />
-        </View>
+        {custom && onSizeChange ? (
+          <SizeChips value={item.size} onChange={onSizeChange} />
+        ) : (
+          <View style={styles.macros}>
+            <MacroChip kind="carbs" value={grams(n?.carbs_g)} faded={!n} />
+            <MacroChip kind="fat" value={grams(n?.fat_g)} faded={!n} />
+            <MacroChip kind="protein" value={grams(n?.protein_g)} faded={!n} />
+          </View>
+        )}
       </View>
       {onDelete ? (
         <View style={styles.deleteWrap}>
@@ -204,6 +305,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   chipText: { fontFamily: fonts.medium, fontSize: 12, color: colors.black },
+  chipSelected: { backgroundColor: colors.sage, borderWidth: 2, borderColor: colors.olive },
+  sizeCaption: { fontFamily: fonts.medium, fontSize: 11, color: colors.olive },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.whiteGlass, borderRadius: 14, padding: 2, flexShrink: 1 },
+  stepBtn: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.oliveTint, alignItems: 'center', justifyContent: 'center' },
+  stepSign: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 16, color: colors.black, includeFontPadding: false },
+  stepLabel: { fontFamily: fonts.semibold, fontSize: 11, color: colors.black, flexShrink: 1 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },

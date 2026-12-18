@@ -2,7 +2,8 @@
 // The active tab gets an olive dot. Hidden on the Scanner, which has its own controls.
 
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GoldCircle } from '@/components/ui/Controls';
@@ -17,10 +18,30 @@ const TABS: Record<string, { icon: IconName; w: number; h: number; label: string
   settings: { icon: 'tabSettings', w: 24, h: 24, label: 'Settings' },
 };
 
+/**
+ * Android resizes the window when the keyboard opens, which lifts this absolutely positioned bar
+ * on top of the keyboard (for example while typing in the Home search field). The bar stays put at
+ * the bottom by being hidden while the keyboard is open. iOS does not resize, so nothing changes there.
+ */
+function useAndroidKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return open;
+}
+
 export default function CustomTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const keyboardOpen = useAndroidKeyboardOpen();
   const focused = state.routes[state.index];
-  if (focused?.name === 'scan') return null;
+  if (focused?.name === 'scan' || keyboardOpen) return null;
 
   // Android phones with on-screen buttons need the bar lifted above them.
   const extra = Math.max(0, insets.bottom - 34);
