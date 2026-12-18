@@ -14,11 +14,12 @@ import { Button } from '@/components/ui/Button';
 import { CircleButton } from '@/components/ui/Controls';
 import { FoodRow, MacroLegend } from '@/components/ui/Nutrition';
 import { useAuth } from '@/context/AuthContext';
-import { LOW_CONFIDENCE } from '@/src/config';
+import { LOW_CONFIDENCE, STORAGE_ENABLED } from '@/src/config';
 import { Icon } from '@/src/icons/Icon';
 import { formatEnergy, MEAL_TYPE_LABEL, mealTypeFor } from '@/src/lib/format';
 import { bboxToStyle, coverRect } from '@/src/lib/layout';
 import { buildMeal, newId } from '@/src/lib/meals';
+import { uploadMealPhoto } from '@/src/lib/photoStorage';
 import { makeThumbnailDataUri } from '@/src/lib/thumbnail';
 import { useLayout } from '@/src/lib/responsive';
 import { useData } from '@/src/state/DataContext';
@@ -101,9 +102,15 @@ export default function ScanResult() {
     setSaving(true);
     const now = Date.now();
     const type = mealTypeFor(now);
-    // Photo without Firebase Storage: a small thumbnail kept inside the meal (src/lib/thumbnail.ts).
-    const imageURL = settings.savePhotos ? await makeThumbnailDataUri(scan.imageUri, scan.imageWidth, scan.imageHeight) : null;
-    addMeal(buildMeal({ id: newId('meal'), uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type], imageURL }));
+    const mealId = newId('meal');
+    // Full photo to Firebase Storage when it is on; a small thumbnail inside the meal if not, or if the upload fails.
+    let imageURL: string | null = null;
+    if (settings.savePhotos) {
+      if (STORAGE_ENABLED) imageURL = await uploadMealPhoto(user.uid, mealId, scan.imageUri);
+      if (!imageURL) imageURL = await makeThumbnailDataUri(scan.imageUri, scan.imageWidth, scan.imageHeight);
+    }
+    const imageAspect = scan.imageHeight > 0 ? scan.imageWidth / scan.imageHeight : null;
+    addMeal(buildMeal({ id: mealId, uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type], imageURL, imageAspect }));
     clearScan();
     if (router.canDismiss()) router.dismissAll();
     router.navigate('/');
@@ -221,7 +228,7 @@ export default function ScanResult() {
               <Text style={styles.muted}>All foods removed. Tap Add missing food to add one.</Text>
             ) : (
               items.map((it) => (
-                <FoodRow key={it.item_id} item={it} energyUnit={unit} flagLowConfidence={settings.checkLowConfidence} onDelete={() => removeItem(it.item_id)} />
+                <FoodRow key={it.item_id} item={it} energyUnit={unit} flagLowConfidence={settings.checkLowConfidence} onDelete={() => removeItem(it.item_id)} photo={{ uri: scan.imageUri, aspect: scan.imageWidth / scan.imageHeight }} />
               ))
             )}
             <Text style={styles.footnote}>Tap the bin to remove a food. Tap Add missing food if something is not listed.</Text>

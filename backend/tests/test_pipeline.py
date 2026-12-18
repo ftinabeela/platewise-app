@@ -36,12 +36,12 @@ def test_rice_and_egg_scenario(run, scenario):
 
 def test_partial_scenario(run, scenario):
     res = run(scenario("partial"))
-    rice, chicken = res.items
+    rice, other = res.items
     assert rice.portion.method == "ps_ref_band" and rice.nutrition is not None
-    assert chicken.food_key == "chicken"
-    assert chicken.portion.method == "unavailable" and chicken.portion.grams is None
-    assert chicken.nutrition is None                       # never zeros
-    assert chicken.confidence < 0.50
+    assert other.food_key == "fried_onion"
+    assert other.portion.method == "unavailable" and other.portion.grams is None
+    assert other.nutrition is None                       # never zeros
+    assert other.confidence < 0.50
     assert res.totals.is_partial is True
     assert (res.totals.items_counted, res.totals.items_total) == (1, 2)
     assert res.totals.calories == rice.nutrition.calories  # unavailable item adds nothing
@@ -56,10 +56,10 @@ def test_empty_scenario(run, scenario):
 
 
 def test_class_with_a_rule_but_no_nutrition_row_is_unavailable(run):
-    # clear_soup is a trained class with no SG FoodID entry (decision 6)
-    res = run([Detection("clear_soup", 0.9, 0.1, 0.1, 0.3, 0.3)])
+    # soy_sauce is a trained class with no SG FoodID entry (decision 6)
+    res = run([Detection("soy_sauce", 0.9, 0.1, 0.1, 0.3, 0.3)])
     item = res.items[0]
-    assert item.display_name == "Clear soup"
+    assert item.display_name == "Soy sauce"
     assert item.portion.method == "unavailable" and item.nutrition is None
     assert res.totals.is_partial is True
 
@@ -128,3 +128,17 @@ def test_rounding_is_half_up_to_one_decimal():
     assert r1(0.25) == 0.3 and r1(0.35) == 0.4 and r1(2.675) == 2.7
     assert nutrient(108, 12.58) == 13.6
     assert nutrient(200, 130) == 260.0
+
+
+def test_detected_chicken_now_gets_a_portion_and_calories(run):
+    # chicken: Atlas FA0192 boneless pieces 45/90/135/180 g; box area 0.09 -> 90 g; 175 kcal/100 g
+    item = run([Detection("chicken", 0.79, 0.1, 0.1, 0.3, 0.3)]).items[0]
+    assert item.portion.method == "ps_ref_band" and item.portion.grams == 90.0
+    assert item.nutrition.calories == 157.5
+
+
+def test_fried_chicken_pieces_are_counted(run):
+    res = run([Detection("fried_chicken", 0.8, 0.1, 0.1, 0.2, 0.2), Detection("fried_chicken", 0.7, 0.4, 0.1, 0.2, 0.2)])
+    item = res.items[0]
+    assert item.portion.count == 2 and item.portion.grams == 114.0
+    assert item.nutrition.calories == 253.1      # 114 g x 222 kcal / 100 g = 253.08

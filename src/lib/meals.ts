@@ -22,6 +22,7 @@ export function toMealFoodItem(item: ScanItem): MealFoodItem {
     fat: item.nutrition?.fat_g ?? null,
     fibre: item.nutrition?.fibre_g ?? null,
     nutritionRef: item.nutrition_ref,
+    bbox: item.bbox ?? null,
   };
 }
 
@@ -34,7 +35,7 @@ export function toScanItem(f: MealFoodItem): ScanItem {
     food_key: f.foodKey,
     display_name: f.displayName,
     confidence: f.confidenceScore,
-    bbox: null,
+    bbox: f.bbox ?? null,
     portion: {
       method: f.portionMethod,
       grams: f.grams,
@@ -66,6 +67,8 @@ export function buildMeal(args: {
   title: string;
   /** Small JPEG as a data URI (src/lib/thumbnail.ts), or null when the user does not save photos. */
   imageURL?: string | null;
+  /** Photo width ÷ height. */
+  imageAspect?: number | null;
 }): Meal {
   const { id, uid, items, totals, mealDate, mealType, title } = args;
   const imageURL = args.imageURL ?? null;
@@ -73,6 +76,7 @@ export function buildMeal(args: {
     id,
     userID: uid,
     imageURL,
+    imageAspect: imageURL ? (args.imageAspect ?? null) : null,
     photoStatus: imageURL ? 'stored' : 'not_stored',
     mealDate,
     totalCalories: round1(totals.calories),

@@ -48,8 +48,8 @@ def _nutrition_for(food: Optional[FoodRow], grams: Optional[float]) -> Optional[
         protein_g=nutrient(grams, food.protein_per_100g),
         carbs_g=nutrient(grams, food.carbs_per_100g),
         fat_g=nutrient(grams, food.fat_per_100g),
-        # A missing fibre value counts as 0 g. data_check refuses any food that has a
-        # portion rule and no fibre value, so this cannot happen with checked data.
+        # A missing fibre value counts as 0 g. SG FoodID does not report fibre for a
+        # few foods (curry leaf, herbal chicken soup); data_check allows that.
         fibre_g=nutrient(grams, food.fibre_per_100g or 0.0),
     )
 

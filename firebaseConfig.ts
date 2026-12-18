@@ -7,6 +7,7 @@ import { getAuth, initializeAuth, type Auth } from 'firebase/auth';
 // @ts-expect-error: exists in Firebase's React Native build, but its default type definitions leave it out.
 import { getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import { Platform } from 'react-native';
 
 const firebaseConfig = {
@@ -37,3 +38,4 @@ function createAuth(): Auth {
 
 export const auth = createAuth();
 export const db = getFirestore(app);
+export const storage = getStorage(app);

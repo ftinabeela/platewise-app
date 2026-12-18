@@ -22,14 +22,32 @@
     "review": false
   },
   "chili_sauce": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0142 (sachet)",
+    "bands_g": [
+      7,
+      13
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "apple": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "Malaysian Food Atlas (Jim et al. 2025)",
+    "unit_g": 182,
+    "unit_label": "apple",
+    "review": true,
+    "review_note": "Whole apple weight from the Malaysian atlas validation table (182 g)."
   },
   "banana": {
     "method": "count",
@@ -115,9 +133,24 @@
     "review": false
   },
   "clear_soup": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0067 (soup bowl)",
+    "bands_g": [
+      127,
+      254
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "peanuts": {
     "method": "ps_ref_band",
@@ -150,34 +183,48 @@
     "area_range_calibrated": false
   },
   "bread": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0087 (roll, round)",
+    "unit_g": 33,
+    "unit_label": "piece",
+    "review": true,
+    "review_note": "One bread piece taken as a round bread roll (33 g)."
   },
   "anchovies": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F03010001 default portion (1 tablespoon)",
+    "grams": 20,
+    "review": true
   },
   "curry_leaf": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG FoodID F10060015 default portion (1 piece)",
+    "unit_g": 1,
+    "unit_label": "leaf",
+    "review": true
   },
   "wholegrain_bread": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0136 (roll, multigrain)",
+    "unit_g": 67,
+    "unit_label": "piece",
+    "review": true,
+    "review_note": "One piece taken as a multigrain long roll (67 g)."
   },
   "lemon": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG FoodID F04010019 default portion (1 whole)",
+    "unit_g": 110,
+    "unit_label": "lemon",
+    "review": true,
+    "review_note": "A whole lemon; a wedge on a plate will be over-estimated."
   },
   "meatball": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0096 (handmade meatball)",
+    "unit_g": 54,
+    "unit_label": "meatball",
+    "review": true
   },
   "beef": {
     "method": "ps_ref_band",
@@ -242,124 +289,405 @@
     "review_note": "Three cuts. Defaulted to shoestring series. Review."
   },
   "parsley": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F10060004 default portion (1 portion)",
+    "grams": 1,
+    "review": true
   },
   "cucumber": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0116A (sliced)",
+    "unit_g": 5,
+    "unit_label": "slice",
+    "review": true
   },
   "tomato": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0115A (sliced)",
+    "unit_g": 13,
+    "unit_label": "slice",
+    "review": true
   },
   "battered_prawn": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0182B (king, deshelled)",
+    "unit_g": 13,
+    "unit_label": "prawn",
+    "review": true,
+    "review_note": "Prawn weight without batter."
   },
   "bell_pepper": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0076 (capsicum, sliced)",
+    "bands_g": [
+      11,
+      23,
+      34,
+      46
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "spring_onion": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14010005 default portion (1 stalk)",
+    "grams": 3,
+    "review": true
   },
   "mushroom": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0091 (sliced)",
+    "bands_g": [
+      22,
+      44,
+      66,
+      89
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "garlic_chives": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14010015 default portion (1 cup)",
+    "grams": 85,
+    "review": true,
+    "review_note": "A cup is large for a garnish."
   },
   "carrot": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0132 (shredded)",
+    "bands_g": [
+      7,
+      13
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "chicken": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0192 (boneless pieces)",
+    "bands_g": [
+      45,
+      90,
+      135,
+      180
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Boneless chicken pieces series used for all chicken."
   },
   "prawn": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0182B (king, deshelled)",
+    "unit_g": 13,
+    "unit_label": "prawn",
+    "review": true
   },
   "chilli": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0076 (sliced)",
+    "bands_g": [
+      11,
+      23,
+      34,
+      46
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "pasta": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0169 (spaghetti)",
+    "bands_g": [
+      67,
+      135,
+      203,
+      270
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "crispy_crumb": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F05030042 default portion (1 tablespoon)",
+    "grams": 5,
+    "review": true
   },
   "rendang_chicken": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0192 (boneless pieces)",
+    "bands_g": [
+      45,
+      90,
+      135,
+      180
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Chicken pieces series; gravy not included."
   },
   "mushroom_soup": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0094 (cream soup)",
+    "bands_g": [
+      59,
+      118,
+      177,
+      236
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false,
+    "review_note": "Cream soup series used for cream of mushroom soup."
   },
   "popcorn": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0002",
+    "bands_g": [
+      7,
+      14
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "porridge": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0194",
+    "bands_g": [
+      144,
+      288,
+      432,
+      575
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "kebab": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG FoodID F05020026 default portion (1 wrap)",
+    "unit_g": 266,
+    "unit_label": "wrap",
+    "review": true
   },
   "chicken_rice": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F05100133 default portion (1 plate)",
+    "grams": 346,
+    "review": true
   },
   "cream_soup": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0094",
+    "bands_g": [
+      59,
+      118,
+      177,
+      236
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "coleslaw": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14080009 default portion (1 medium cup)",
+    "grams": 100,
+    "review": true
   },
   "apple_green": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "Malaysian Food Atlas (Jim et al. 2025)",
+    "unit_g": 182,
+    "unit_label": "apple",
+    "review": true,
+    "review_note": "Whole apple weight from the Malaysian atlas validation table (182 g)."
   },
   "fish_cake": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0068 (sliced)",
+    "unit_g": 20,
+    "unit_label": "slice",
+    "review": true
   },
   "soy_sauce": {
     "method": "unavailable",
@@ -367,69 +695,170 @@
     "review": false
   },
   "chips": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0189 (potato chips)",
+    "bands_g": [
+      15,
+      30,
+      45,
+      60
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "salad": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14010002 default portion (1 cup)",
+    "grams": 75,
+    "review": true
   },
   "tartar": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F10050002 default portion (1 tablespoon)",
+    "grams": 15,
+    "review": true
   },
   "battered_fish": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0102A/B/C (pieces)",
+    "bands_g": [
+      13,
+      16,
+      25
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.08
+      ],
+      [
+        0.08,
+        0.18
+      ],
+      [
+        0.18,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "milk": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F01030012 default portion (1 glass, 250 ml)",
+    "grams": 250,
+    "review": true
   },
   "fried_chicken": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0166 (drumstick, regular)",
+    "unit_g": 57,
+    "unit_label": "piece",
+    "review": true,
+    "review_note": "One fried chicken piece taken as a regular drumstick (57 g edible)."
   },
   "sliced_watermelon": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0186 (wedge)",
+    "unit_g": 65,
+    "unit_label": "wedge",
+    "review": true
   },
   "fried_tauhu": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0080 (tofu, firm)",
+    "bands_g": [
+      78,
+      155,
+      233,
+      310
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "lettuce": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0147 (leaf)",
+    "unit_g": 30,
+    "unit_label": "leaf",
+    "review": true
   },
   "fried_fish": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0154 (pomfret, fried)",
+    "grams": 103,
+    "review": true,
+    "review_note": "One fried fish taken as a fried pomfret (103 g)."
   },
   "cereal": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F05050001 default portion (1 bowl)",
+    "grams": 45,
+    "review": true
   },
   "fried_prawn": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0182B (king, deshelled)",
+    "unit_g": 13,
+    "unit_label": "prawn",
+    "review": true,
+    "review_note": "Prawn weight without batter."
   },
   "onion": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0138 (sliced)",
+    "bands_g": [
+      14,
+      28
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "sauce": {
     "method": "unavailable",
@@ -437,14 +866,41 @@
     "review": false
   },
   "broccoli": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0075 (florets)",
+    "bands_g": [
+      41,
+      83,
+      124,
+      166
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "cherry_tomato": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0114B (medium)",
+    "unit_g": 9,
+    "unit_label": "tomato",
+    "review": true
   },
   "garnish": {
     "method": "unavailable",
@@ -457,69 +913,143 @@
     "review": false
   },
   "cheese": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG FoodID F01010001 default portion (1 slice)",
+    "unit_g": 21,
+    "unit_label": "slice",
+    "review": true
   },
   "celery": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14040039 default portion (1 cup)",
+    "grams": 101,
+    "review": true,
+    "review_note": "A cup is large for a garnish."
   },
   "spinach": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0057",
+    "bands_g": [
+      53,
+      106
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "vegetable": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F14080052 default portion (1 serving spoon)",
+    "grams": 100,
+    "review": true
   },
   "watermelon": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0186 (wedge)",
+    "unit_g": 65,
+    "unit_label": "wedge",
+    "review": true
   },
   "egg": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0069 (hard boiled)",
+    "unit_g": 54,
+    "unit_label": "egg",
+    "review": true,
+    "review_note": "Fried egg taken as one whole egg (54 g)."
   },
   "cabbage": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0130 (sliced)",
+    "bands_g": [
+      38,
+      77
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.15
+      ],
+      [
+        0.15,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "oat": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG FoodID F05080004 default portion (1 cup)",
+    "grams": 234,
+    "review": true
   },
   "potato": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "ps_ref_band",
+    "source": "SG Food Atlas FA0126 (sliced)",
+    "bands_g": [
+      30,
+      60,
+      90,
+      120
+    ],
+    "review": true,
+    "area_range": [
+      [
+        0,
+        0.06
+      ],
+      [
+        0.06,
+        0.14
+      ],
+      [
+        0.14,
+        0.25
+      ],
+      [
+        0.25,
+        1
+      ]
+    ],
+    "area_range_calibrated": false
   },
   "calamansi": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG FoodID F04010020 default portion (lime, 1 whole)",
+    "unit_g": 35,
+    "unit_label": "calamansi",
+    "review": true,
+    "review_note": "Nutrition and weight are for a lime; a calamansi is smaller."
   },
   "crispy_chicken": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0166 (drumstick, regular)",
+    "unit_g": 57,
+    "unit_label": "piece",
+    "review": true,
+    "review_note": "One piece taken as a regular drumstick (57 g edible)."
   },
   "curry": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0082 (curry gravy bowl)",
+    "grams": 112,
+    "review": true
   },
   "grape": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0005B (bunch)",
+    "grams": 25,
+    "review": true
   },
   "soy": {
     "method": "unavailable",
@@ -527,13 +1057,16 @@
     "review": false
   },
   "gravy_curry": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "standard_serving",
+    "source": "SG Food Atlas FA0082 (curry gravy bowl)",
+    "grams": 112,
+    "review": true
   },
   "bun": {
-    "method": "unavailable",
-    "source": null,
-    "review": false
+    "method": "count",
+    "source": "SG Food Atlas FA0087 (round roll)",
+    "unit_g": 33,
+    "unit_label": "bun",
+    "review": true
   }
 }
