@@ -19,6 +19,7 @@ import { Icon } from '@/src/icons/Icon';
 import { formatEnergy, MEAL_TYPE_LABEL, mealTypeFor } from '@/src/lib/format';
 import { bboxToStyle, coverRect } from '@/src/lib/layout';
 import { buildMeal, newId } from '@/src/lib/meals';
+import { makeThumbnailDataUri } from '@/src/lib/thumbnail';
 import { useLayout } from '@/src/lib/responsive';
 import { useData } from '@/src/state/DataContext';
 import { useScan } from '@/src/state/ScanContext';
@@ -95,12 +96,14 @@ export default function ScanResult() {
     return () => sub.remove();
   });
 
-  const save = () => {
-    if (!scan || !totals || !user || items.length === 0) return;
+  const save = async () => {
+    if (!scan || !totals || !user || items.length === 0 || saving) return;
     setSaving(true);
     const now = Date.now();
     const type = mealTypeFor(now);
-    addMeal(buildMeal({ id: newId('meal'), uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type] }));
+    // Photo without Firebase Storage: a small thumbnail kept inside the meal (src/lib/thumbnail.ts).
+    const imageURL = settings.savePhotos ? await makeThumbnailDataUri(scan.imageUri, scan.imageWidth, scan.imageHeight) : null;
+    addMeal(buildMeal({ id: newId('meal'), uid: user.uid, items, totals, mealDate: now, mealType: type, title: mealName.trim() || MEAL_TYPE_LABEL[type], imageURL }));
     clearScan();
     if (router.canDismiss()) router.dismissAll();
     router.navigate('/');

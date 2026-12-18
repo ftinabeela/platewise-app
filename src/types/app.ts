@@ -1,7 +1,6 @@
 // App-side types that are not part of the backend response.
 // Firestore document shapes follow docs/api-contract.md section 7.
 
-import type { MockScenario } from '@/src/config';
 import type { AnalyzeResponse, BBox, Nutrition, Portion, PortionMethod } from '@/src/types/api';
 
 /**
@@ -77,6 +76,7 @@ export type SampleImageKey = 'nasi_kerabu' | 'nasi_lemak' | 'nasi_campur' | 'ric
 export interface Meal {
   id: string;
   userID: string;
+  /** A small JPEG as a base64 data URI (no Firebase Storage), or null. */
   imageURL: string | null;
   photoStatus: 'not_stored' | 'stored';
   mealDate: number;
@@ -133,8 +133,6 @@ export interface AppSettings {
   weightUnit: 'kg' | 'lb';
   energyUnit: 'kcal' | 'kJ';
   macroTargets: MacroTargets;
-  /** Which mock result the scanner returns while the model is training. */
-  mockScenario: MockScenario;
   /** Profile picture file on this phone (no cloud copy until Firebase Storage is on). */
   avatarUri: string | null;
 }

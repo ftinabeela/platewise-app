@@ -1,6 +1,6 @@
 # PlateWise backend (FastAPI)
 
-Implements `docs/api-contract.md` v0.2: `GET /health` and `POST /analyze`. It runs today on a mock detector that returns three fixtures, so the app can connect before the YOLO model is wired in. The data files in `data/` are the real ones from the dataset and nutrition work (81 classes).
+Implements `docs/api-contract.md` v0.2: `GET /health` and `POST /analyze`. By default it runs a mock detector (three canned fixtures, the same for every photo); see "Real detection" below to run the trained model. The data files in `data/` are the real ones from the dataset and nutrition work (81 classes).
 
 ## Run it
 
@@ -72,3 +72,19 @@ When Fatin updates either file, run `python -m app.data_check` and `pytest`. The
 FastAPI and httpx were not installed there, so `tests/test_api.py` (HTTP behaviour, error codes) was skipped and `app/main.py` was only compile-checked. Run `pytest` on your machine first. Firestore, firebase auth and YOLO code paths were not run either.
 
 Portion data: Ong et al., Development and validation of a photographic food atlas for portion size estimation in Singapore. Front. Nutr. 13:1930409 (2026), CC BY.
+
+## Real detection (YOLO) - read this if scans show the wrong food
+
+By default the backend starts with `DETECTOR=mock`, which returns the same canned foods for every photo. To detect what is
+actually in the photo:
+
+```powershell
+cd backend
+pip install -r requirements-yolo.txt
+# put the trained model at backend\weights\best.pt  (download platewise_best.pt from the Platewise Drive folder)
+.\run_yolo.ps1 -Port 8000        # checks the weights against the nutrition data, then starts the server
+```
+
+Then set `EXPO_PUBLIC_API_URL=http://<your laptop IPv4 from ipconfig>:8000` in the app's `.env` and restart Expo with `npx expo start -c`.
+The app refuses to show results from the mock detector (it reports "demo detector"), so a wrong setup is obvious.
+Quick check: open `http://localhost:8000/health` - `model_version` must read `platewise-yolov8s-v1`, not `mock-0.1`.

@@ -64,13 +64,16 @@ export function buildMeal(args: {
   mealDate: number;
   mealType: MealType;
   title: string;
+  /** Small JPEG as a data URI (src/lib/thumbnail.ts), or null when the user does not save photos. */
+  imageURL?: string | null;
 }): Meal {
   const { id, uid, items, totals, mealDate, mealType, title } = args;
+  const imageURL = args.imageURL ?? null;
   return {
     id,
     userID: uid,
-    imageURL: null, // decision 5: no photo storage yet
-    photoStatus: 'not_stored',
+    imageURL,
+    photoStatus: imageURL ? 'stored' : 'not_stored',
     mealDate,
     totalCalories: round1(totals.calories),
     totalProtein: round1(totals.protein_g),

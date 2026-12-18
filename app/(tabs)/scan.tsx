@@ -20,7 +20,6 @@ import { IMAGES } from '@/src/data/images';
 import { Icon } from '@/src/icons/Icon';
 import { prepareImage } from '@/src/lib/prepareImage';
 import { useLayout } from '@/src/lib/responsive';
-import { useData } from '@/src/state/DataContext';
 import { useScan } from '@/src/state/ScanContext';
 import { colors, fonts, goldGradient, radius } from '@/src/theme';
 
@@ -28,7 +27,6 @@ export default function Scan() {
   const insets = useSafeAreaInsets();
   const { width, height } = useLayout();
   const [permission, requestPermission] = useCameraPermissions();
-  const { settings } = useData();
   const { startScan } = useScan();
 
   const [focused, setFocused] = useState(false);
@@ -67,7 +65,7 @@ export default function Scan() {
     abortRef.current = controller;
     try {
       const prepared = await prepareImage(uri, w, h);
-      const response = await analyzeMeal(prepared.uri, { scenario: settings.mockScenario, signal: controller.signal });
+      const response = await analyzeMeal(prepared.uri, { signal: controller.signal });
       if (controller.signal.aborted) return;
       startScan({ imageUri: prepared.uri, imageWidth: prepared.width, imageHeight: prepared.height, response });
       router.push('/scan-result');
